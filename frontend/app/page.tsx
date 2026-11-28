@@ -3,12 +3,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import AirbnbBookingFlow from '@/components/AirbnbBookingFlow';
 import {
-  GALLERY_IMAGES,
   MENU_ITEMS,
   MenuItem,
+  RESTAURANTS,
   REVIEWS,
 } from '@/data/restaurantData';
-import { BookingItem, TableItem } from '@/types/restaurant';
+import { BookingItem, RestaurantInfo, TableItem } from '@/types/restaurant';
 
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001';
@@ -35,16 +35,21 @@ export default function HomePage() {
   const [timeSlot, setTimeSlot] = useState('07:30 PM');
   const [partySize, setPartySize] = useState(2);
 
-  // Mode: 'landing' (1st page with all restaurant details & menu) vs 'booking' (Airbnb-style flow)
+  const [selectedRestaurant, setSelectedRestaurant] = useState<RestaurantInfo>(
+    RESTAURANTS[0]
+  );
   const [mode, setMode] = useState<'landing' | 'booking'>('landing');
   const [menuCategory, setMenuCategory] = useState<'All' | MenuItem['category']>('All');
 
   const [tables, setTables] = useState<TableItem[]>([]);
   const [loadingTables, setLoadingTables] = useState(true);
 
-  // My Bookings Modal
+  // My Booking History by Gmail Modal
   const [showBookingsModal, setShowBookingsModal] = useState(false);
   const [lookupEmail, setLookupEmail] = useState('');
+  const [historySearched, setHistorySearched] = useState(false);
+  const [loadingHistory, setLoadingHistory] = useState(false);
+  const [historyError, setHistoryError] = useState('');
   const [myBookings, setMyBookings] = useState<BookingItem[]>([]);
 
   useEffect(() => {
@@ -58,9 +63,11 @@ export default function HomePage() {
     setLoadingTables(true);
     try {
       const res = await fetch(
-        `${API_BASE}/api/tables?date=${encodeURIComponent(
-          date
-        )}&timeSlot=${encodeURIComponent(timeSlot)}`
+        `${API_BASE}/api/tables?restaurantId=${encodeURIComponent(
+          selectedRestaurant.id
+        )}&date=${encodeURIComponent(date)}&timeSlot=${encodeURIComponent(
+          timeSlot
+        )}`
       );
       const data = await res.json();
       if (data.success) {
@@ -71,21 +78,36 @@ export default function HomePage() {
     } finally {
       setLoadingTables(false);
     }
-  }, [date, timeSlot]);
+  }, [selectedRestaurant.id, date, timeSlot]);
 
   useEffect(() => {
     if (date) fetchTables();
   }, [date, fetchTables]);
 
-  const loadMyBookings = async (emailOverride?: string) => {
-    const emailToQuery = emailOverride ?? lookupEmail;
-    const url = emailToQuery.trim()
-      ? `${API_BASE}/api/bookings?email=${encodeURIComponent(emailToQuery.trim())}`
-      : `${API_BASE}/api/bookings`;
-    const res = await fetch(url);
-    const data = await res.json();
-    if (data.success) {
-      setMyBookings(data.bookings);
+  const loadMyBookings = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    setHistoryError('');
+    if (!lookupEmail.trim() || !lookupEmail.includes('@')) {
+      setHistoryError('Please enter your Gmail address to view your booking history.');
+      return;
+    }
+
+    setLoadingHistory(true);
+    try {
+      const res = await fetch(
+        `${API_BASE}/api/bookings?email=${encodeURIComponent(
+          lookupEmail.trim().toLowerCase()
+        )}`
+      );
+      const data = await res.json();
+      if (data.success) {
+        setMyBookings(data.bookings);
+        setHistorySearched(true);
+      }
+    } catch {
+      setHistoryError('Could not fetch booking history from server.');
+    } finally {
+      setLoadingHistory(false);
     }
   };
 
@@ -99,39 +121,40 @@ export default function HomePage() {
     fetchTables();
   };
 
-  const startBooking = () => {
+  const startBooking = (rest?: RestaurantInfo) => {
+    if (rest) setSelectedRestaurant(rest);
     setMode('booking');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const restaurantMenu = MENU_ITEMS.filter(
+    (item) => item.restaurantId === selectedRestaurant.id
+  );
   const filteredMenu =
     menuCategory === 'All'
-      ? MENU_ITEMS
-      : MENU_ITEMS.filter((item) => item.category === menuCategory);
+      ? restaurantMenu
+      : restaurantMenu.filter((item) => item.category === menuCategory);
 
   return (
     <div className="min-h-screen bg-white text-stone-900">
-      {/* Top Navbar — matching technorapideone clean white style */}
+      {/* Top Navbar */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-stone-200/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
           <button
             type="button"
             onClick={() => setMode('landing')}
-            className="font-serif text-2xl tracking-tight text-stone-900 cursor-pointer"
+            className="font-serif text-xl sm:text-2xl tracking-tight text-stone-900 cursor-pointer text-left"
           >
-            neha&apos;s restaurant
+            Restaurant Booking System By Neha
           </button>
 
           {mode === 'landing' && (
-            <nav className="hidden md:flex items-center gap-7 text-xs font-medium text-stone-600">
-              <a href="#overview" className="hover:text-stone-950 transition">
-                Overview
+            <nav className="hidden lg:flex items-center gap-6 text-xs font-medium text-stone-600">
+              <a href="#restaurants" className="hover:text-stone-950 transition">
+                Restaurants
               </a>
               <a href="#gallery" className="hover:text-stone-950 transition">
-                Gallery
-              </a>
-              <a href="#zones" className="hover:text-stone-950 transition">
-                Dining Zones
+                Spaces &amp; Seating
               </a>
               <a href="#menu" className="hover:text-stone-950 transition">
                 Menu
@@ -142,12 +165,12 @@ export default function HomePage() {
             </nav>
           )}
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 shrink-0">
             <button
               type="button"
               onClick={() => {
                 setShowBookingsModal(true);
-                loadMyBookings();
+                setHistoryError('');
               }}
               className="px-3.5 py-1.5 rounded-full border border-stone-200 hover:border-stone-300 text-xs font-semibold text-stone-700 transition cursor-pointer"
             >
@@ -156,7 +179,7 @@ export default function HomePage() {
 
             <button
               type="button"
-              onClick={startBooking}
+              onClick={() => startBooking()}
               className="px-4 py-1.5 rounded-full bg-[#C85A32] hover:bg-[#B24B26] text-white text-xs font-semibold transition cursor-pointer"
             >
               Book Now →
@@ -169,6 +192,9 @@ export default function HomePage() {
         <main className="bg-[#FAF7F2]/60 min-h-[calc(100vh-4rem)]">
           <AirbnbBookingFlow
             apiBase={API_BASE}
+            restaurant={selectedRestaurant}
+            restaurants={RESTAURANTS}
+            onChangeRestaurant={setSelectedRestaurant}
             tables={tables}
             loadingTables={loadingTables}
             date={date}
@@ -185,43 +211,43 @@ export default function HomePage() {
         </main>
       ) : (
         <main>
-          {/* Hero Section — Warm Cream Editorial Backdrop */}
-          <section
-            id="overview"
-            className="bg-gradient-to-b from-[#FAF7F2] via-[#FAF7F2]/70 to-white pt-16 pb-12 px-4 sm:px-8 border-b border-stone-100"
-          >
+          {/* Hero Section */}
+          <section className="bg-gradient-to-b from-[#FAF7F2] via-[#FAF7F2]/70 to-white pt-14 pb-12 px-4 sm:px-8 border-b border-stone-100">
             <div className="max-w-4xl mx-auto text-center">
-              <span className="inline-block text-xs font-semibold uppercase tracking-widest text-[#C85A32] mb-4">
-                Fine Dining • Rooftop Lounge • Private Cabins
+              <span className="inline-block text-xs font-semibold uppercase tracking-widest text-[#C85A32] mb-3">
+                3 Signature Venues • Custom Seating Arrangements
               </span>
               <h1 className="font-serif text-5xl sm:text-7xl leading-[1.04] tracking-tight text-stone-900 mb-5">
-                A refined dining experience, reserved your way.
+                Discover &amp; reserve your favorite table in seconds.
               </h1>
               <p className="text-sm sm:text-base text-stone-600 max-w-2xl mx-auto mb-8 leading-relaxed">
-                Welcome to <strong>Neha&apos;s Restaurant</strong>. Savor
-                wood-fired classics, artisanal Indian signatures, and curated
-                cocktails across four distinct seating zones — with live
-                floor-plan selection.
+                Welcome to <strong>Restaurant Booking System By Neha</strong>.
+                Explore three distinct culinary destinations — each with its own
+                curated menu and interactive floor-plan seating.
               </p>
 
-              <div className="flex flex-wrap items-center justify-center gap-3 mb-12">
-                <button
-                  type="button"
-                  onClick={startBooking}
-                  className="px-7 py-3 rounded-full bg-[#C85A32] hover:bg-[#B24B26] text-white text-sm font-semibold shadow-sm transition cursor-pointer"
-                >
-                  Book Now →
-                </button>
-                <a
-                  href="#menu"
-                  className="px-7 py-3 rounded-full bg-white hover:bg-stone-50 border border-stone-200 text-stone-800 text-sm font-semibold transition"
-                >
-                  Explore Menu
-                </a>
-              </div>
-
               {/* Airbnb-Style Floating Reservation Pill Bar */}
-              <div className="max-w-3xl mx-auto bg-white border border-stone-200 rounded-full p-2 shadow-md flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+              <div className="max-w-4xl mx-auto bg-white border border-stone-200 rounded-3xl sm:rounded-full p-2.5 shadow-md flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                <div className="flex-[1.3] px-4 py-1.5 text-left border-b sm:border-b-0 sm:border-r border-stone-200">
+                  <label className="block text-[10px] font-bold uppercase tracking-wider text-stone-500">
+                    Restaurant
+                  </label>
+                  <select
+                    value={selectedRestaurant.id}
+                    onChange={(e) => {
+                      const found = RESTAURANTS.find((r) => r.id === e.target.value);
+                      if (found) setSelectedRestaurant(found);
+                    }}
+                    className="w-full text-xs font-semibold text-stone-900 bg-transparent focus:outline-none"
+                  >
+                    {RESTAURANTS.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {r.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
                 <div className="flex-1 px-4 py-1.5 text-left border-b sm:border-b-0 sm:border-r border-stone-200">
                   <label className="block text-[10px] font-bold uppercase tracking-wider text-stone-500">
                     Date
@@ -271,114 +297,162 @@ export default function HomePage() {
 
                 <button
                   type="button"
-                  onClick={startBooking}
+                  onClick={() => startBooking()}
                   className="px-6 py-3 rounded-full bg-[#C85A32] hover:bg-[#B24B26] text-white text-xs font-bold transition cursor-pointer whitespace-nowrap"
                 >
-                  Book Now
+                  Book Now →
                 </button>
               </div>
             </div>
           </section>
 
-          {/* Airbnb-Style 5-Photo Editorial Gallery */}
-          <section id="gallery" className="max-w-7xl mx-auto px-4 sm:px-8 py-14">
-            <div className="flex items-end justify-between mb-6">
-              <div>
-                <h2 className="font-serif text-3xl sm:text-4xl text-stone-900">
-                  Inside Neha&apos;s Restaurant
-                </h2>
-                <p className="text-sm text-stone-500 mt-1">
-                  Four thoughtfully designed spaces for every occasion
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={startBooking}
-                className="hidden sm:inline-flex text-xs font-semibold text-[#C85A32] hover:underline cursor-pointer"
-              >
-                Reserve a table →
-              </button>
+          {/* Multiple Restaurants Showcase */}
+          <section id="restaurants" className="max-w-7xl mx-auto px-4 sm:px-8 py-14">
+            <div className="mb-8">
+              <h2 className="font-serif text-3xl sm:text-4xl text-stone-900">
+                Choose a Restaurant
+              </h2>
+              <p className="text-sm text-stone-500 mt-1">
+                Select any venue below to inspect its photos, seating zones, and
+                menu — or book directly.
+              </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-3 rounded-3xl overflow-hidden">
-              <div className="md:col-span-2 md:row-span-2 relative group h-72 md:h-[420px] overflow-hidden bg-stone-100">
-                <img
-                  src={GALLERY_IMAGES[0].src}
-                  alt={GALLERY_IMAGES[0].alt}
-                  className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-                />
-                <span className="absolute bottom-3 left-3 bg-white/95 backdrop-blur px-3 py-1 rounded-full text-xs font-semibold text-stone-900 shadow-sm">
-                  {GALLERY_IMAGES[0].label}
-                </span>
-              </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {RESTAURANTS.map((rest) => {
+                const isActive = selectedRestaurant.id === rest.id;
+                return (
+                  <div
+                    key={rest.id}
+                    onClick={() => {
+                      setSelectedRestaurant(rest);
+                      setMenuCategory('All');
+                    }}
+                    className={`group rounded-3xl border overflow-hidden transition cursor-pointer flex flex-col justify-between bg-white ${
+                      isActive
+                        ? 'border-[#C85A32] ring-2 ring-[#C85A32]/20 shadow-md'
+                        : 'border-stone-200 hover:border-stone-300 shadow-xs'
+                    }`}
+                  >
+                    <div>
+                      <div className="relative h-52 overflow-hidden bg-stone-100">
+                        <img
+                          src={rest.heroImage}
+                          alt={rest.name}
+                          className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                        />
+                        <span className="absolute top-3 right-3 bg-white/95 px-2.5 py-1 rounded-full text-xs font-bold text-stone-900 shadow-xs">
+                          ★ {rest.rating}
+                        </span>
+                        {isActive && (
+                          <span className="absolute top-3 left-3 bg-[#C85A32] text-white px-3 py-1 rounded-full text-[11px] font-semibold">
+                            Selected Venue
+                          </span>
+                        )}
+                      </div>
 
-              {GALLERY_IMAGES.slice(1).map((img) => (
-                <div
-                  key={img.label}
-                  className="relative group h-48 md:h-[204px] overflow-hidden bg-stone-100"
-                >
-                  <img
-                    src={img.src}
-                    alt={img.alt}
-                    className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-                  />
-                  <span className="absolute bottom-3 left-3 bg-white/95 backdrop-blur px-3 py-1 rounded-full text-xs font-semibold text-stone-900 shadow-sm">
-                    {img.label}
-                  </span>
-                </div>
-              ))}
+                      <div className="p-5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#C85A32]">
+                            {rest.cuisine}
+                          </span>
+                          <span className="text-xs text-stone-500">
+                            {rest.priceRange}
+                          </span>
+                        </div>
+                        <h3 className="font-serif text-2xl text-stone-900 mt-1">
+                          {rest.name}
+                        </h3>
+                        <p className="text-xs text-stone-500 mt-1">
+                          {rest.location}
+                        </p>
+                        <p className="text-xs text-stone-600 mt-2.5 leading-relaxed">
+                          {rest.tagline}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="px-5 pb-5 pt-2 flex items-center justify-between border-t border-stone-100">
+                      <span className="text-[11px] font-semibold text-stone-500">
+                        {rest.zones.length} Seating Zones
+                      </span>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          startBooking(rest);
+                        }}
+                        className="px-4 py-2 rounded-full bg-[#C85A32] hover:bg-[#B24B26] text-white text-xs font-semibold transition cursor-pointer"
+                      >
+                        Book Now →
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </section>
 
-          {/* Dining Zones Overview */}
+          {/* Selected Restaurant Gallery & Seating Zones */}
           <section
-            id="zones"
+            id="gallery"
             className="bg-[#FAF7F2] border-y border-stone-200/80 py-14 px-4 sm:px-8"
           >
             <div className="max-w-7xl mx-auto">
-              <div className="max-w-2xl mb-8">
-                <h2 className="font-serif text-3xl sm:text-4xl text-stone-900">
-                  Ergonomic Seating Across 4 Zones
-                </h2>
-                <p className="text-sm text-stone-600 mt-1">
-                  Pick your exact table on our interactive floor plan when you
-                  book.
-                </p>
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+                <div>
+                  <span className="text-xs font-semibold uppercase tracking-widest text-[#C85A32]">
+                    {selectedRestaurant.name}
+                  </span>
+                  <h2 className="font-serif text-3xl sm:text-4xl text-stone-900 mt-1">
+                    Spaces &amp; Seating Arrangement
+                  </h2>
+                  <p className="text-sm text-stone-600 mt-1">
+                    {selectedRestaurant.location} • Pick your exact table on the
+                    interactive floor plan when booking
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => startBooking(selectedRestaurant)}
+                  className="px-6 py-2.5 rounded-full bg-[#C85A32] hover:bg-[#B24B26] text-white text-xs font-semibold transition cursor-pointer self-start"
+                >
+                  View Live Floor Plan &amp; Book →
+                </button>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {[
-                  {
-                    title: 'Main Dining',
-                    tables: '6 Tables • 2–8 Guests',
-                    desc: 'Warm chandelier ambiance, plush corner booths, and open-kitchen energy.',
-                  },
-                  {
-                    title: 'Window & Patio',
-                    tables: '4 Tables • 2–6 Guests',
-                    desc: 'Floor-to-ceiling sunlit glass and fairy-lit garden pergola seating.',
-                  },
-                  {
-                    title: 'Rooftop Lounge',
-                    tables: '4 Tables • 2–6 Guests',
-                    desc: 'Open-air city skyline views, fire-pit seating, and craft cocktail bar.',
-                  },
-                  {
-                    title: 'VIP Cabins',
-                    tables: '3 Suites • 4–10 Guests',
-                    desc: 'Soundproof private dining rooms with curtains and dedicated butler.',
-                  },
-                ].map((z) => (
+              {/* Gallery */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                {selectedRestaurant.gallery.map((img) => (
                   <div
-                    key={z.title}
-                    className="bg-white border border-stone-200 rounded-2xl p-6 flex flex-col justify-between shadow-xs"
+                    key={img.label}
+                    className="relative h-56 rounded-2xl overflow-hidden bg-stone-200"
+                  >
+                    <img
+                      src={img.src}
+                      alt={img.label}
+                      className="w-full h-full object-cover"
+                    />
+                    <span className="absolute bottom-3 left-3 bg-white/95 px-3 py-1 rounded-full text-xs font-semibold text-stone-900 shadow-xs">
+                      {img.label}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              {/* Zones */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {selectedRestaurant.zones.map((z) => (
+                  <div
+                    key={z.name}
+                    className="bg-white border border-stone-200 rounded-2xl p-6 flex flex-col justify-between"
                   >
                     <div>
                       <span className="text-[11px] font-semibold text-[#C85A32] uppercase tracking-wider">
                         {z.tables}
                       </span>
                       <h3 className="font-serif text-2xl text-stone-900 mt-1 mb-2">
-                        {z.title}
+                        {z.name}
                       </h3>
                       <p className="text-xs text-stone-600 leading-relaxed">
                         {z.desc}
@@ -386,10 +460,10 @@ export default function HomePage() {
                     </div>
                     <button
                       type="button"
-                      onClick={startBooking}
-                      className="mt-5 text-left text-xs font-semibold text-stone-900 hover:text-[#C85A32] cursor-pointer"
+                      onClick={() => startBooking(selectedRestaurant)}
+                      className="mt-4 text-left text-xs font-semibold text-stone-900 hover:text-[#C85A32] cursor-pointer"
                     >
-                      Book in {z.title} →
+                      Book in {z.name} →
                     </button>
                   </div>
                 ))}
@@ -397,17 +471,16 @@ export default function HomePage() {
             </div>
           </section>
 
-          {/* Full Curated Menu */}
+          {/* Selected Restaurant Menu */}
           <section id="menu" className="max-w-7xl mx-auto px-4 sm:px-8 py-16">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
               <div>
-                <h2 className="font-serif text-4xl text-stone-900">
-                  Our Curated Menu
+                <span className="text-xs font-semibold uppercase tracking-widest text-[#C85A32]">
+                  {selectedRestaurant.name}
+                </span>
+                <h2 className="font-serif text-4xl text-stone-900 mt-1">
+                  Curated Menu Highlights
                 </h2>
-                <p className="text-sm text-stone-500 mt-1">
-                  Seasonal ingredients, wood-fired precision, and timeless
-                  Indian &amp; European flavors
-                </p>
               </div>
 
               <div className="flex flex-wrap gap-2">
@@ -495,7 +568,7 @@ export default function HomePage() {
                 </div>
                 <button
                   type="button"
-                  onClick={startBooking}
+                  onClick={() => startBooking()}
                   className="px-8 py-3.5 rounded-full bg-[#C85A32] hover:bg-[#B24B26] text-white text-sm font-semibold transition cursor-pointer whitespace-nowrap"
                 >
                   Book Now →
@@ -506,13 +579,13 @@ export default function HomePage() {
         </main>
       )}
 
-      {/* My Bookings Modal */}
+      {/* My Booking History by Gmail Modal */}
       {showBookingsModal && (
         <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white border border-stone-200 rounded-3xl p-6 w-full max-w-2xl max-h-[85vh] flex flex-col shadow-xl">
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center justify-between mb-1">
               <h3 className="font-serif text-2xl text-stone-900">
-                My Reservations
+                My Booking History
               </h3>
               <button
                 type="button"
@@ -522,28 +595,41 @@ export default function HomePage() {
                 Close ✕
               </button>
             </div>
+            <p className="text-xs text-stone-500 mb-4">
+              Enter your Gmail address to view all your past and upcoming
+              reservations across all restaurants.
+            </p>
 
-            <div className="flex gap-2 mb-4">
+            <form onSubmit={loadMyBookings} className="flex gap-2 mb-4">
               <input
                 type="email"
+                required
                 value={lookupEmail}
                 onChange={(e) => setLookupEmail(e.target.value)}
-                placeholder="Filter by email (leave empty to view all)"
-                className="flex-1 px-3.5 py-2 rounded-full bg-[#FAF7F2] border border-stone-200 text-sm text-stone-900"
+                placeholder="Enter your Gmail (e.g. yourname@gmail.com)"
+                className="flex-1 px-4 py-2.5 rounded-full bg-[#FAF7F2] border border-stone-200 text-sm text-stone-900 focus:outline-none focus:border-[#C85A32]"
               />
               <button
-                type="button"
-                onClick={() => loadMyBookings()}
-                className="px-5 py-2 rounded-full bg-[#C85A32] text-white text-xs font-semibold cursor-pointer"
+                type="submit"
+                disabled={loadingHistory}
+                className="px-5 py-2.5 rounded-full bg-[#C85A32] hover:bg-[#B24B26] text-white text-xs font-semibold cursor-pointer whitespace-nowrap"
               >
-                Search
+                {loadingHistory ? 'Searching...' : 'View History'}
               </button>
-            </div>
+            </form>
+
+            {historyError && (
+              <p className="text-xs text-red-600 mb-3">{historyError}</p>
+            )}
 
             <div className="overflow-y-auto space-y-2.5 flex-1">
-              {myBookings.length === 0 ? (
+              {!historySearched ? (
+                <div className="text-center text-stone-400 text-sm py-10 border border-dashed border-stone-200 rounded-2xl">
+                  Enter your Gmail above and click <strong>View History</strong>.
+                </div>
+              ) : myBookings.length === 0 ? (
                 <p className="text-center text-stone-500 text-sm py-8">
-                  No reservations found.
+                  No reservations found for <strong>{lookupEmail}</strong>.
                 </p>
               ) : (
                 myBookings.map((b) => (
@@ -552,9 +638,12 @@ export default function HomePage() {
                     className="bg-[#FAF7F2] border border-stone-200 rounded-2xl p-4 flex items-center justify-between gap-3"
                   >
                     <div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-mono font-bold text-[#C85A32] text-sm">
                           {b.bookingCode}
+                        </span>
+                        <span className="text-xs font-semibold text-stone-900">
+                          {b.restaurantName}
                         </span>
                         <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-white border border-stone-200 text-stone-700 capitalize font-semibold">
                           {b.status}
@@ -565,14 +654,15 @@ export default function HomePage() {
                         {b.date} at {b.timeSlot} • {b.guests} guests
                       </p>
                       <p className="text-[11px] text-stone-500">
-                        {b.customerName} ({b.customerEmail})
+                        {b.customerName} • {b.customerPhone}
+                        {b.specialRequests ? ` • Note: ${b.specialRequests}` : ''}
                       </p>
                     </div>
                     {b.status === 'confirmed' && (
                       <button
                         type="button"
                         onClick={() => handleCancelBooking(b._id)}
-                        className="px-3.5 py-1.5 rounded-full bg-red-50 text-red-600 border border-red-200 text-xs font-semibold cursor-pointer"
+                        className="px-3.5 py-1.5 rounded-full bg-red-50 text-red-600 border border-red-200 text-xs font-semibold cursor-pointer shrink-0"
                       >
                         Cancel
                       </button>

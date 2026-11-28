@@ -16,9 +16,9 @@ const plusJakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Neha's Restaurant — Fine Dining & Table Reservations",
+  title: "Restaurant Booking System By Neha",
   description:
-    "Reserve your preferred table across Main Dining, Window & Patio, Rooftop Lounge, and Private VIP Cabins at Neha's Restaurant.",
+    "Explore multiple dining venues and reserve your exact table across unique seating arrangements.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

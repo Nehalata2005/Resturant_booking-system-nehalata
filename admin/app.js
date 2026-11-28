@@ -18,7 +18,7 @@ if (localStorage.getItem('nehurest_admin')) {
 }
 
 fillDefaultBtn.addEventListener('click', () => {
-  document.getElementById('admin-id').value = 'admin@nehurest.com';
+  document.getElementById('admin-id').value = 'admin@admin.com';
   document.getElementById('admin-pass').value = 'admin123';
 });
 
@@ -84,14 +84,17 @@ navBtns.forEach((btn) => {
 });
 
 refreshBtn.addEventListener('click', loadAllData);
+document.getElementById('filter-restaurant').addEventListener('change', loadBookings);
 document.getElementById('filter-date').addEventListener('change', loadBookings);
 document.getElementById('filter-status').addEventListener('change', loadBookings);
 document.getElementById('clear-filters-btn').addEventListener('click', () => {
+  document.getElementById('filter-restaurant').value = 'all';
   document.getElementById('filter-date').value = '';
   document.getElementById('filter-status').value = 'all';
   loadBookings();
 });
 
+document.getElementById('floor-restaurant').addEventListener('change', loadFloorMap);
 document.getElementById('floor-date').addEventListener('change', loadFloorMap);
 document.getElementById('floor-slot').addEventListener('change', loadFloorMap);
 
@@ -115,9 +118,11 @@ async function loadStats() {
 }
 
 async function loadBookings() {
+  const restaurantId = document.getElementById('filter-restaurant').value;
   const date = document.getElementById('filter-date').value;
   const status = document.getElementById('filter-status').value;
   const params = new URLSearchParams();
+  if (restaurantId && restaurantId !== 'all') params.append('restaurantId', restaurantId);
   if (date) params.append('date', date);
   if (status && status !== 'all') params.append('status', status);
 
@@ -134,7 +139,7 @@ async function loadBookings() {
       .map(
         (b) => `
       <tr>
-        <td><strong>${b.bookingCode}</strong></td>
+        <td><strong>${b.bookingCode}</strong><br><span class="muted" style="font-size:11px;">${b.restaurantName || ''}</span></td>
         <td>
           <div>${b.customerName}</div>
           <div class="muted" style="font-size:12px;">${b.customerEmail} • ${b.customerPhone}</div>
@@ -176,17 +181,18 @@ window.deleteBooking = async (id) => {
 };
 
 async function loadFloorMap() {
+  const restaurantId = document.getElementById('floor-restaurant').value;
   const date = document.getElementById('floor-date').value || todayStr;
   const timeSlot = document.getElementById('floor-slot').value;
   const container = document.getElementById('floor-zones-container');
 
   try {
     const res = await fetch(
-      `${API_BASE}/api/tables?date=${encodeURIComponent(date)}&timeSlot=${encodeURIComponent(timeSlot)}`
+      `${API_BASE}/api/tables?restaurantId=${encodeURIComponent(restaurantId)}&date=${encodeURIComponent(date)}&timeSlot=${encodeURIComponent(timeSlot)}`
     );
     const data = await res.json();
     const tables = data.tables || [];
-    const zones = ['Main Dining', 'Window & Patio', 'Rooftop Lounge', 'VIP Cabins'];
+    const zones = [...new Set(tables.map((t) => t.zone))];
 
     container.innerHTML = zones
       .map((zone) => {
@@ -237,7 +243,7 @@ async function loadTables() {
       .map(
         (t) => `
       <tr>
-        <td><strong>${t.tableNumber}</strong></td>
+        <td><strong>${t.tableNumber}</strong><br><span class="muted" style="font-size:11px;">${t.restaurantName || ''}</span></td>
         <td>${t.name}</td>
         <td>${t.zone}</td>
         <td>${t.capacity} seats</td>
@@ -280,9 +286,10 @@ window.deleteTable = async (id) => {
 document.getElementById('add-table-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const payload = {
+    restaurantId: document.getElementById('new-t-rest').value,
     tableNumber: document.getElementById('new-t-num').value.trim(),
     name: document.getElementById('new-t-name').value.trim(),
-    zone: document.getElementById('new-t-zone').value,
+    zone: document.getElementById('new-t-zone').value.trim(),
     capacity: Number(document.getElementById('new-t-cap').value),
     shape: document.getElementById('new-t-shape').value,
     position: { x: 50, y: 50 },

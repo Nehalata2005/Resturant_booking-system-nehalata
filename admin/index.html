@@ -16,7 +16,7 @@
       <form id="login-form">
         <div class="form-group">
           <label for="admin-id">Admin ID</label>
-          <input type="text" id="admin-id" placeholder="admin@nehurest.com" required />
+          <input type="text" id="admin-id" placeholder="admin@admin.com" required />
         </div>
         <div class="form-group">
           <label for="admin-pass">Password</label>
@@ -25,7 +25,7 @@
         <div id="login-error" class="error-text hidden"></div>
         <button type="submit" class="btn btn-primary btn-full">Sign In to Admin</button>
         <button type="button" id="fill-default-btn" class="btn btn-ghost btn-full" style="margin-top: 8px;">
-          Use Default Credentials (admin@nehurest.com / admin123)
+          Use Default Credentials (admin@admin.com / admin123)
         </button>
       </form>
     </div>
@@ -47,7 +47,7 @@
         <button class="nav-btn" data-tab="tables">Manage Tables</button>
       </nav>
       <div class="sidebar-footer">
-        <div class="admin-pill" id="admin-user-label">admin@nehurest.com</div>
+        <div class="admin-pill" id="admin-user-label">admin@admin.com</div>
         <button id="logout-btn" class="btn btn-outline btn-full">Logout</button>
       </div>
     </aside>
@@ -89,6 +89,12 @@
           <div class="card-header">
             <h2>All Reservations</h2>
             <div class="filters">
+              <select id="filter-restaurant" class="input-sm">
+                <option value="all">All Restaurants</option>
+                <option value="royal-courtyard">Neha's Royal Courtyard</option>
+                <option value="rooftop-bistro">Neha's Rooftop Bistro</option>
+                <option value="coastal-lounge">Neha's Coastal Lounge</option>
+              </select>
               <input type="date" id="filter-date" class="input-sm" />
               <select id="filter-status" class="input-sm">
                 <option value="all">All Statuses</option>
@@ -127,6 +133,11 @@
           <div class="card-header">
             <h2>Live Restaurant Seating Map</h2>
             <div class="filters">
+              <select id="floor-restaurant" class="input-sm">
+                <option value="royal-courtyard">Neha's Royal Courtyard</option>
+                <option value="rooftop-bistro">Neha's Rooftop Bistro</option>
+                <option value="coastal-lounge">Neha's Coastal Lounge</option>
+              </select>
               <input type="date" id="floor-date" class="input-sm" />
               <select id="floor-slot" class="input-sm">
                 <option value="12:00 PM">12:00 PM</option>
@@ -153,14 +164,14 @@
             <h2>Add New Table</h2>
           </div>
           <form id="add-table-form" class="inline-form">
-            <input type="text" id="new-t-num" placeholder="Table # (e.g. M7)" required />
-            <input type="text" id="new-t-name" placeholder="Name (e.g. Corner Duo)" required />
-            <select id="new-t-zone" required>
-              <option value="Main Dining">Main Dining</option>
-              <option value="Window & Patio">Window & Patio</option>
-              <option value="Rooftop Lounge">Rooftop Lounge</option>
-              <option value="VIP Cabins">VIP Cabins</option>
+            <select id="new-t-rest" required>
+              <option value="royal-courtyard">Neha's Royal Courtyard</option>
+              <option value="rooftop-bistro">Neha's Rooftop Bistro</option>
+              <option value="coastal-lounge">Neha's Coastal Lounge</option>
             </select>
+            <input type="text" id="new-t-num" placeholder="Table # (e.g. RC-5)" required />
+            <input type="text" id="new-t-name" placeholder="Name (e.g. Corner Duo)" required />
+            <input type="text" id="new-t-zone" placeholder="Zone (e.g. Courtyard Fountain)" required />
             <input type="number" id="new-t-cap" placeholder="Seats" min="1" max="20" value="4" required />
             <select id="new-t-shape">
               <option value="round">Round</option>

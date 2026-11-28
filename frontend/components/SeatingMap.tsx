@@ -1,9 +1,10 @@
 'use client';
 
 import React from 'react';
-import { TableItem, ZoneName } from '@/types/restaurant';
+import { RestaurantInfo, TableItem, ZoneName } from '@/types/restaurant';
 
 interface SeatingMapProps {
+  restaurant: RestaurantInfo;
   tables: TableItem[];
   selectedTable: TableItem | null;
   onSelectTable: (table: TableItem) => void;
@@ -13,39 +14,6 @@ interface SeatingMapProps {
   onChangeViewMode: (mode: 'floor' | 'grid') => void;
   partySize: number;
 }
-
-const ZONES: ZoneName[] = [
-  'Main Dining',
-  'Window & Patio',
-  'Rooftop Lounge',
-  'VIP Cabins',
-];
-
-const ZONE_DESCRIPTIONS: Record<ZoneName, string> = {
-  'Main Dining': 'Central hall with open kitchen & warm chandelier ambiance',
-  'Window & Patio': 'Sunlit glass frontage & lush outdoor garden terrace',
-  'Rooftop Lounge': 'Open-air skyline deck with fire pit & cocktail bar',
-  'VIP Cabins': 'Soundproof private suites with dedicated butler service',
-};
-
-const ZONE_LANDMARKS: Record<ZoneName, { label: string; pos: string }[]> = {
-  'Main Dining': [
-    { label: 'OPEN KITCHEN', pos: 'top-2.5 left-1/2 -translate-x-1/2' },
-    { label: 'BAR COUNTER', pos: 'bottom-2.5 left-4' },
-  ],
-  'Window & Patio': [
-    { label: 'PANORAMIC GLASS WALL', pos: 'top-2.5 left-1/2 -translate-x-1/2' },
-    { label: 'GARDEN ENTRANCE', pos: 'bottom-2.5 right-4' },
-  ],
-  'Rooftop Lounge': [
-    { label: 'SKYLINE VIEW', pos: 'top-2.5 left-1/2 -translate-x-1/2' },
-    { label: 'DJ & FIRE PIT', pos: 'bottom-2.5 left-4' },
-  ],
-  'VIP Cabins': [
-    { label: 'PRIVATE CORRIDOR', pos: 'top-2.5 left-1/2 -translate-x-1/2' },
-    { label: 'BUTLER STATION', pos: 'bottom-2.5 right-4' },
-  ],
-};
 
 function TableNode({
   table,
@@ -129,6 +97,7 @@ function TableNode({
 }
 
 export default function SeatingMap({
+  restaurant,
   tables,
   selectedTable,
   onSelectTable,
@@ -138,7 +107,8 @@ export default function SeatingMap({
   onChangeViewMode,
   partySize,
 }: SeatingMapProps) {
-  const zonesToRender = activeZone === 'All' ? ZONES : [activeZone];
+  const zoneNames = restaurant.zones.map((z) => z.name);
+  const zonesToRender = activeZone === 'All' ? zoneNames : [activeZone];
   const filteredTables =
     activeZone === 'All' ? tables : tables.filter((t) => t.zone === activeZone);
 
@@ -147,11 +117,14 @@ export default function SeatingMap({
       {/* Header & Controls */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
         <div>
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#C85A32]">
+            {restaurant.name}
+          </span>
           <h2 className="font-serif text-2xl text-stone-900">
             Select Your Seating Arrangement
           </h2>
           <p className="text-xs text-stone-500 mt-0.5">
-            Click any available green table across our 4 dining zones
+            Click any available green table across {zoneNames.length} unique dining zones
           </p>
         </div>
 
@@ -183,7 +156,7 @@ export default function SeatingMap({
 
       {/* Zone Tabs */}
       <div className="flex flex-wrap gap-2 mb-5">
-        {(['All', ...ZONES] as const).map((z) => (
+        {(['All', ...zoneNames] as const).map((z) => (
           <button
             key={z}
             type="button"
@@ -230,8 +203,9 @@ export default function SeatingMap({
             activeZone === 'All' ? 'grid-cols-1 lg:grid-cols-2' : 'grid-cols-1'
           }`}
         >
-          {zonesToRender.map((zone) => {
-            const zoneTables = tables.filter((t) => t.zone === zone);
+          {zonesToRender.map((zoneName) => {
+            const zoneMeta = restaurant.zones.find((z) => z.name === zoneName);
+            const zoneTables = tables.filter((t) => t.zone === zoneName);
             const availableCount = zoneTables.filter(
               (t) =>
                 t.status === 'available' &&
@@ -241,17 +215,17 @@ export default function SeatingMap({
 
             return (
               <div
-                key={zone}
+                key={zoneName}
                 className="bg-[#FAF7F2] border border-stone-200 rounded-2xl p-4"
               >
                 <div className="flex items-center justify-between mb-2.5">
                   <div>
-                    <h3 className="text-sm font-bold text-stone-900">{zone}</h3>
+                    <h3 className="text-sm font-bold text-stone-900">{zoneName}</h3>
                     <p className="text-[11px] text-stone-500">
-                      {ZONE_DESCRIPTIONS[zone]}
+                      {zoneMeta?.desc || 'Signature seating zone'}
                     </p>
                   </div>
-                  <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white border border-stone-200 text-emerald-700">
+                  <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white border border-stone-200 text-emerald-700 whitespace-nowrap">
                     {availableCount} / {zoneTables.length} free
                   </span>
                 </div>
@@ -262,14 +236,12 @@ export default function SeatingMap({
                     activeZone === 'All' ? 'h-64' : 'h-96'
                   }`}
                 >
-                  {ZONE_LANDMARKS[zone].map((lm) => (
-                    <span
-                      key={lm.label}
-                      className={`absolute ${lm.pos} text-[9px] tracking-widest font-bold text-stone-500 bg-[#FAF7F2] px-2.5 py-0.5 rounded-full border border-stone-200 pointer-events-none`}
-                    >
-                      {lm.label}
-                    </span>
-                  ))}
+                  <span className="absolute top-2.5 left-1/2 -translate-x-1/2 text-[9px] tracking-widest font-bold text-stone-500 bg-[#FAF7F2] px-2.5 py-0.5 rounded-full border border-stone-200 pointer-events-none uppercase">
+                    {zoneName}
+                  </span>
+                  <span className="absolute bottom-2.5 right-3 text-[9px] tracking-widest font-bold text-stone-400 bg-[#FAF7F2] px-2 py-0.5 rounded-full border border-stone-200 pointer-events-none">
+                    ENTRANCE
+                  </span>
 
                   {zoneTables.map((t) => (
                     <TableNode

@@ -6,9 +6,7 @@ const path = require('path');
 
 const Table = require('./models/Table');
 const Booking = require('./models/Booking');
-const Otp = require('./models/Otp');
-const { seedTables } = require('./seed');
-const { sendOtpEmail, sendBookingConfirmationEmail } = require('./utils/mailer');
+const { seedTables, RESTAURANTS } = require('./seed');
 
 const app = express();
 const PORT = process.env.PORT || 5001;
@@ -16,7 +14,7 @@ const PORT = process.env.PORT || 5001;
 app.use(cors());
 app.use(express.json());
 
-// Serve admin panel statically as well for convenience
+// Serve admin panel statically
 app.use('/admin', express.static(path.join(__dirname, '../admin')));
 
 // Health check
@@ -28,7 +26,12 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// Simple default ID & password auth for User & Admin
+// List all restaurants
+app.get('/api/restaurants', (req, res) => {
+  res.json({ success: true, restaurants: RESTAURANTS });
+});
+
+// Admin auth (default ID & password)
 app.post('/api/auth/login', (req, res) => {
   const { id, password, role } = req.body || {};
 
@@ -36,38 +39,41 @@ app.post('/api/auth/login', (req, res) => {
     if (id === process.env.DEFAULT_ADMIN_ID && password === process.env.DEFAULT_ADMIN_PASS) {
       return res.json({
         success: true,
-        user: { id, role: 'admin', name: 'NehuRest Admin' },
+        user: { id, role: 'admin', name: "Neha's Admin" },
       });
     }
     return res.status(401).json({ success: false, message: 'Invalid admin credentials' });
   }
 
-  if (id === process.env.DEFAULT_USER_ID && password === process.env.DEFAULT_USER_PASS) {
-    return res.json({
-      success: true,
-      user: { id, role: 'user', name: 'NehuRest Guest' },
-    });
-  }
-  return res.status(401).json({ success: false, message: 'Invalid user credentials' });
+  return res.json({
+    success: true,
+    user: { id: id || 'guest', role: 'user', name: 'Guest' },
+  });
 });
 
-// Get all tables with real-time slot availability
+// Get tables with real-time slot availability
 app.get('/api/tables', async (req, res) => {
   try {
-    const { date, timeSlot, zone } = req.query;
+    const { restaurantId, date, timeSlot, zone } = req.query;
     const filter = {};
+    if (restaurantId && restaurantId !== 'all') filter.restaurantId = restaurantId;
     if (zone && zone !== 'All') filter.zone = zone;
 
-    const tables = await Table.find(filter).sort({ zone: 1, tableNumber: 1 }).lean();
+    const tables = await Table.find(filter)
+      .sort({ restaurantId: 1, zone: 1, tableNumber: 1 })
+      .lean();
 
     let bookedMap = new Map();
     if (date && timeSlot) {
-      const bookings = await Booking.find({
+      const bookingFilter = {
         date,
         timeSlot,
         status: { $in: ['confirmed', 'seated'] },
-      }).lean();
-
+      };
+      if (restaurantId && restaurantId !== 'all') {
+        bookingFilter.restaurantId = restaurantId;
+      }
+      const bookings = await Booking.find(bookingFilter).lean();
       for (const b of bookings) {
         bookedMap.set(String(b.tableId), b);
       }
@@ -99,7 +105,12 @@ app.get('/api/tables', async (req, res) => {
 // Admin: create table
 app.post('/api/tables', async (req, res) => {
   try {
-    const table = await Table.create(req.body);
+    const rest = RESTAURANTS.find((r) => r.id === req.body.restaurantId) || RESTAURANTS[0];
+    const table = await Table.create({
+      ...req.body,
+      restaurantId: rest.id,
+      restaurantName: rest.name,
+    });
     res.status(201).json({ success: true, table });
   } catch (err) {
     res.status(400).json({ success: false, message: err.message });
@@ -127,61 +138,6 @@ app.delete('/api/tables/:id', async (req, res) => {
   }
 });
 
-// Send Email OTP
-app.post('/api/otp/send', async (req, res) => {
-  try {
-    const { email, customerName } = req.body || {};
-    if (!email || !email.includes('@')) {
-      return res.status(400).json({ success: false, message: 'Valid email is required' });
-    }
-
-    const code = String(Math.floor(100000 + Math.random() * 900000));
-    const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
-
-    await Otp.deleteMany({ email: email.toLowerCase().trim() });
-    await Otp.create({ email: email.toLowerCase().trim(), code, expiresAt });
-
-    await sendOtpEmail(email.trim(), code, customerName || 'Guest');
-
-    res.json({ success: true, message: `OTP sent to ${email}` });
-  } catch (err) {
-    console.error('POST /api/otp/send error:', err);
-    res.status(500).json({
-      success: false,
-      message: `Failed to send OTP email: ${err.message}`,
-    });
-  }
-});
-
-// Verify Email OTP
-app.post('/api/otp/verify', async (req, res) => {
-  try {
-    const { email, code } = req.body || {};
-    if (!email || !code) {
-      return res.status(400).json({ success: false, message: 'Email and OTP code are required' });
-    }
-
-    const record = await Otp.findOne({
-      email: email.toLowerCase().trim(),
-      code: String(code).trim(),
-    });
-
-    if (!record) {
-      return res.status(400).json({ success: false, message: 'Invalid OTP code' });
-    }
-    if (record.expiresAt < new Date()) {
-      return res.status(400).json({ success: false, message: 'OTP has expired' });
-    }
-
-    record.verified = true;
-    await record.save();
-
-    res.json({ success: true, message: 'Email verified successfully' });
-  } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
-  }
-});
-
 // Create Booking (direct booking, no OTP required)
 app.post('/api/bookings', async (req, res) => {
   try {
@@ -196,11 +152,12 @@ app.post('/api/bookings', async (req, res) => {
       specialRequests,
     } = req.body || {};
 
-    if (!tableId || !customerName || !customerPhone || !guests || !date || !timeSlot) {
-      return res.status(400).json({ success: false, message: 'Name, phone, table, date, and time slot are required' });
+    if (!tableId || !customerName || !customerEmail || !customerPhone || !guests || !date || !timeSlot) {
+      return res.status(400).json({
+        success: false,
+        message: 'Name, Gmail, phone, table, date, and time slot are required',
+      });
     }
-
-    const emailToSave = (customerEmail && customerEmail.trim()) || 'guest@nehasrestaurant.com';
 
     const table = await Table.findById(tableId);
     if (!table) return res.status(404).json({ success: false, message: 'Table not found' });
@@ -234,18 +191,19 @@ app.post('/api/bookings', async (req, res) => {
 
     const booking = await Booking.create({
       bookingCode,
+      restaurantId: table.restaurantId,
+      restaurantName: table.restaurantName,
       tableId: table._id,
       tableNumber: table.tableNumber,
       zone: table.zone,
-      customerName,
-      customerEmail: emailToSave.toLowerCase().trim(),
-      customerPhone,
+      customerName: customerName.trim(),
+      customerEmail: customerEmail.toLowerCase().trim(),
+      customerPhone: customerPhone.trim(),
       guests,
       date,
       timeSlot,
       specialRequests: specialRequests || '',
       status: 'confirmed',
-      otpVerified: false,
     });
 
     res.status(201).json({ success: true, booking });
@@ -255,12 +213,13 @@ app.post('/api/bookings', async (req, res) => {
   }
 });
 
-// List bookings
+// List bookings (filter by Gmail, restaurantId, date, status)
 app.get('/api/bookings', async (req, res) => {
   try {
-    const { email, date, status } = req.query;
+    const { email, restaurantId, date, status } = req.query;
     const filter = {};
     if (email) filter.customerEmail = email.toLowerCase().trim();
+    if (restaurantId && restaurantId !== 'all') filter.restaurantId = restaurantId;
     if (date) filter.date = date;
     if (status && status !== 'all') filter.status = status;
 
@@ -332,7 +291,7 @@ async function start() {
     console.log(`Connected to MongoDB (db: ${process.env.DB_NAME || 'nehurest'})`);
     await seedTables();
     app.listen(PORT, () => {
-      console.log(`NehuRest Backend running on http://localhost:${PORT}`);
+      console.log(`Backend running on http://localhost:${PORT}`);
     });
   } catch (err) {
     console.error('Failed to start server:', err);

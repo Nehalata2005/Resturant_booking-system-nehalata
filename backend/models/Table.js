@@ -2,13 +2,11 @@ const mongoose = require('mongoose');
 
 const tableSchema = new mongoose.Schema(
   {
-    tableNumber: { type: String, required: true, unique: true, trim: true },
+    restaurantId: { type: String, required: true, index: true },
+    restaurantName: { type: String, required: true },
+    tableNumber: { type: String, required: true, trim: true },
     name: { type: String, required: true, trim: true },
-    zone: {
-      type: String,
-      required: true,
-      enum: ['Main Dining', 'Window & Patio', 'Rooftop Lounge', 'VIP Cabins'],
-    },
+    zone: { type: String, required: true, trim: true },
     capacity: { type: Number, required: true, min: 1, max: 20 },
     shape: {
       type: String,
@@ -28,5 +26,7 @@ const tableSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+tableSchema.index({ restaurantId: 1, tableNumber: 1 }, { unique: true });
 
 module.exports = mongoose.model('Table', tableSchema);

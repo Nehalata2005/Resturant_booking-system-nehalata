@@ -2,10 +2,13 @@
 
 import React, { useState } from 'react';
 import SeatingMap from '@/components/SeatingMap';
-import { BookingItem, TableItem, ZoneName } from '@/types/restaurant';
+import { BookingItem, RestaurantInfo, TableItem, ZoneName } from '@/types/restaurant';
 
 interface AirbnbBookingFlowProps {
   apiBase: string;
+  restaurant: RestaurantInfo;
+  restaurants: RestaurantInfo[];
+  onChangeRestaurant: (r: RestaurantInfo) => void;
   tables: TableItem[];
   loadingTables: boolean;
   date: string;
@@ -22,6 +25,9 @@ interface AirbnbBookingFlowProps {
 
 export default function AirbnbBookingFlow({
   apiBase,
+  restaurant,
+  restaurants,
+  onChangeRestaurant,
   tables,
   loadingTables,
   date,
@@ -57,8 +63,8 @@ export default function AirbnbBookingFlow({
   const handleStep1Continue = (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    if (!customerName.trim() || !customerPhone.trim()) {
-      setError('Please enter your full name and phone number.');
+    if (!customerName.trim() || !customerPhone.trim() || !customerEmail.includes('@')) {
+      setError('Please enter your full name, phone number, and Gmail address (used to view your booking history).');
       return;
     }
     setStep(2);
@@ -112,7 +118,9 @@ export default function AirbnbBookingFlow({
             We look forward to hosting you, {confirmedBooking.customerName}.
           </h2>
           <p className="text-sm text-stone-500 mb-8">
-            Your table is locked in! Save your booking code below for check-in.
+            You can view all your past &amp; upcoming bookings anytime in{' '}
+            <strong>My Bookings</strong> using{' '}
+            <strong>{confirmedBooking.customerEmail}</strong>.
           </p>
 
           <div className="bg-[#FAF7F2] border border-stone-200 rounded-2xl p-6 text-left space-y-3 text-sm mb-8">
@@ -124,7 +132,9 @@ export default function AirbnbBookingFlow({
             </div>
             <div className="flex justify-between border-b border-stone-200 pb-2.5">
               <span className="text-stone-500">Restaurant</span>
-              <span className="font-semibold text-stone-900">Neha&apos;s Restaurant</span>
+              <span className="font-semibold text-stone-900">
+                {confirmedBooking.restaurantName}
+              </span>
             </div>
             <div className="flex justify-between border-b border-stone-200 pb-2.5">
               <span className="text-stone-500">Table &amp; Zone</span>
@@ -151,7 +161,7 @@ export default function AirbnbBookingFlow({
             onClick={onBackHome}
             className="px-6 py-3 rounded-full bg-[#C85A32] hover:bg-[#B24B26] text-white text-sm font-semibold transition cursor-pointer"
           >
-            Back to Neha&apos;s Restaurant
+            Back to Restaurants
           </button>
         </div>
       </div>
@@ -167,7 +177,7 @@ export default function AirbnbBookingFlow({
           onClick={onBackHome}
           className="inline-flex items-center gap-2 text-sm font-semibold text-stone-700 hover:text-stone-950 cursor-pointer self-start"
         >
-          ← Back to Neha&apos;s Restaurant
+          ← Back to Restaurants
         </button>
 
         {/* Airbnb-style 2-step pill indicator */}
@@ -198,17 +208,41 @@ export default function AirbnbBookingFlow({
       {step === 1 && (
         <div className="max-w-2xl mx-auto bg-white border border-stone-200 rounded-3xl p-8 shadow-sm">
           <p className="text-xs font-semibold uppercase tracking-widest text-[#C85A32] mb-1">
-            Step 1 of 2
+            Step 1 of 2 • {restaurant.name}
           </p>
           <h1 className="font-serif text-3xl sm:text-4xl text-stone-900 mb-2">
             Tell us about your visit
           </h1>
           <p className="text-sm text-stone-500 mb-6">
-            Enter your name, phone number, and preferred time, then pick your
-            exact table from our floor plan.
+            Enter your name, phone number, and Gmail, then pick your exact table
+            from {restaurant.name}&apos;s floor plan.
           </p>
 
           <form onSubmit={handleStep1Continue} className="space-y-5">
+            <div>
+              <label className="block text-xs font-semibold text-stone-700 mb-1.5">
+                Restaurant Venue
+              </label>
+              <select
+                value={restaurant.id}
+                onChange={(e) => {
+                  const found = restaurants.find((r) => r.id === e.target.value);
+                  if (found) {
+                    onChangeRestaurant(found);
+                    setSelectedTable(null);
+                    setActiveZone('All');
+                  }
+                }}
+                className="w-full px-4 py-2.5 rounded-xl bg-[#FAF7F2] border border-stone-200 text-sm font-semibold text-stone-900 focus:outline-none focus:border-[#C85A32]"
+              >
+                {restaurants.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.name} — {r.cuisine}
+                  </option>
+                ))}
+              </select>
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-semibold text-stone-700 mb-1.5">
@@ -241,13 +275,14 @@ export default function AirbnbBookingFlow({
 
             <div>
               <label className="block text-xs font-semibold text-stone-700 mb-1.5">
-                Email Address (Optional)
+                Gmail Address (Used to check your booking history) *
               </label>
               <input
                 type="email"
+                required
                 value={customerEmail}
                 onChange={(e) => setCustomerEmail(e.target.value)}
-                placeholder="you@example.com"
+                placeholder="yourname@gmail.com"
                 className="w-full px-4 py-2.5 rounded-xl bg-[#FAF7F2] border border-stone-200 text-sm text-stone-900 focus:outline-none focus:border-[#C85A32]"
               />
             </div>
@@ -341,6 +376,7 @@ export default function AirbnbBookingFlow({
               </div>
             ) : (
               <SeatingMap
+                restaurant={restaurant}
                 tables={tables}
                 selectedTable={selectedTable}
                 onSelectTable={setSelectedTable}
@@ -359,13 +395,17 @@ export default function AirbnbBookingFlow({
               Your Reservation Summary
             </h3>
             <p className="text-xs text-stone-500 mb-4">
-              Neha&apos;s Restaurant • Instant Confirmation
+              {restaurant.name} • Instant Confirmation
             </p>
 
             <div className="bg-[#FAF7F2] border border-stone-200 rounded-xl p-4 space-y-2.5 text-xs mb-5">
               <div className="flex justify-between">
                 <span className="text-stone-500">Guest</span>
                 <span className="font-semibold text-stone-900">{customerName}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-stone-500">Gmail</span>
+                <span className="font-semibold text-stone-900">{customerEmail}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-stone-500">Phone</span>
