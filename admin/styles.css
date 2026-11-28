@@ -369,5 +369,16 @@ th { color: var(--muted); font-weight: 600; font-size: 11px; text-transform: upp
 
 @media (max-width: 768px) {
   .dashboard { flex-direction: column; }
-  .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
+  .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); padding: 14px 16px; }
+  .sidebar-header { margin-bottom: 12px; }
+  .nav-links { flex-direction: row; overflow-x: auto; gap: 6px; padding-bottom: 4px; }
+  .nav-btn { white-space: nowrap; padding: 8px 12px; font-size: 13px; }
+  .sidebar-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 10px; }
+  .sidebar-footer .btn-full { width: auto; }
+  .admin-pill { margin-bottom: 0; }
+  .main-content { padding: 16px; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .filters { width: 100%; flex-wrap: wrap; }
+  .input-sm { flex: 1; min-width: 120px; }
+  .zones-grid { grid-template-columns: 1fr; }
 }

@@ -143,9 +143,10 @@ export default function HomePage() {
           <button
             type="button"
             onClick={() => setMode('landing')}
-            className="font-serif text-xl sm:text-2xl tracking-tight text-stone-900 cursor-pointer text-left"
+            className="font-serif text-lg sm:text-2xl tracking-tight text-stone-900 cursor-pointer text-left truncate"
           >
-            Restaurant Booking System By Neha
+            <span className="sm:hidden">Neha&apos;s Booking</span>
+            <span className="hidden sm:inline">Restaurant Booking System By Neha</span>
           </button>
 
           {mode === 'landing' && (
@@ -212,18 +213,18 @@ export default function HomePage() {
       ) : (
         <main>
           {/* Hero Section */}
-          <section className="bg-gradient-to-b from-[#FAF7F2] via-[#FAF7F2]/70 to-white pt-14 pb-10 px-4 sm:px-8 border-b border-stone-100">
+          <section className="bg-gradient-to-b from-[#FAF7F2] via-[#FAF7F2]/70 to-white pt-10 sm:pt-14 pb-8 sm:pb-10 px-4 sm:px-8 border-b border-stone-100">
             <div className="max-w-4xl mx-auto text-center">
-              <h1 className="font-serif text-5xl sm:text-7xl leading-[1.04] tracking-tight text-stone-900 mb-3">
+              <h1 className="font-serif text-4xl sm:text-6xl md:text-7xl leading-[1.05] tracking-tight text-stone-900 mb-2.5">
                 Reserve your table.
               </h1>
-              <p className="text-sm text-stone-500 mb-8">
+              <p className="text-xs sm:text-sm text-stone-500 mb-6 sm:mb-8">
                 3 dining venues • Instant confirmation
               </p>
 
               {/* Airbnb-Style Floating Reservation Pill Bar */}
-              <div className="max-w-4xl mx-auto bg-white border border-stone-200 rounded-3xl sm:rounded-full p-2.5 shadow-md flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                <div className="flex-[1.3] px-4 py-1.5 text-left border-b sm:border-b-0 sm:border-r border-stone-200">
+              <div className="max-w-4xl mx-auto bg-white border border-stone-200 rounded-2xl sm:rounded-full p-2.5 shadow-md grid grid-cols-2 sm:flex sm:flex-row items-stretch sm:items-center gap-2">
+                <div className="col-span-2 sm:flex-[1.3] px-3 sm:px-4 py-1.5 text-left border-b sm:border-b-0 sm:border-r border-stone-200">
                   <label className="block text-[10px] font-bold uppercase tracking-wider text-stone-500">
                     Restaurant
                   </label>
@@ -243,7 +244,7 @@ export default function HomePage() {
                   </select>
                 </div>
 
-                <div className="flex-1 px-4 py-1.5 text-left border-b sm:border-b-0 sm:border-r border-stone-200">
+                <div className="col-span-1 sm:flex-1 px-3 sm:px-4 py-1.5 text-left border-r border-stone-200">
                   <label className="block text-[10px] font-bold uppercase tracking-wider text-stone-500">
                     Date
                   </label>
@@ -256,9 +257,9 @@ export default function HomePage() {
                   />
                 </div>
 
-                <div className="flex-1 px-4 py-1.5 text-left border-b sm:border-b-0 sm:border-r border-stone-200">
+                <div className="col-span-1 sm:flex-1 px-3 sm:px-4 py-1.5 text-left sm:border-r border-stone-200">
                   <label className="block text-[10px] font-bold uppercase tracking-wider text-stone-500">
-                    Time Slot
+                    Time
                   </label>
                   <select
                     value={timeSlot}
@@ -273,7 +274,7 @@ export default function HomePage() {
                   </select>
                 </div>
 
-                <div className="flex-1 px-4 py-1.5 text-left">
+                <div className="col-span-2 sm:flex-1 px-3 sm:px-4 py-1.5 text-left border-t sm:border-t-0 border-stone-200">
                   <label className="block text-[10px] font-bold uppercase tracking-wider text-stone-500">
                     Guests
                   </label>
@@ -293,7 +294,7 @@ export default function HomePage() {
                 <button
                   type="button"
                   onClick={() => startBooking()}
-                  className="px-6 py-3 rounded-full bg-[#C85A32] hover:bg-[#B24B26] text-white text-xs font-bold transition cursor-pointer whitespace-nowrap"
+                  className="col-span-2 sm:col-span-1 px-6 py-3 rounded-xl sm:rounded-full bg-[#C85A32] hover:bg-[#B24B26] text-white text-xs font-bold transition cursor-pointer whitespace-nowrap"
                 >
                   Book Now →
                 </button>
@@ -570,19 +571,19 @@ export default function HomePage() {
               reservations across all restaurants.
             </p>
 
-            <form onSubmit={loadMyBookings} className="flex gap-2 mb-4">
+            <form onSubmit={loadMyBookings} className="flex flex-col sm:flex-row gap-2 mb-4">
               <input
                 type="email"
                 required
                 value={lookupEmail}
                 onChange={(e) => setLookupEmail(e.target.value)}
                 placeholder="Enter your Gmail (e.g. yourname@gmail.com)"
-                className="flex-1 px-4 py-2.5 rounded-full bg-[#FAF7F2] border border-stone-200 text-sm text-stone-900 focus:outline-none focus:border-[#C85A32]"
+                className="flex-1 px-4 py-2.5 rounded-xl sm:rounded-full bg-[#FAF7F2] border border-stone-200 text-sm text-stone-900 focus:outline-none focus:border-[#C85A32]"
               />
               <button
                 type="submit"
                 disabled={loadingHistory}
-                className="px-5 py-2.5 rounded-full bg-[#C85A32] hover:bg-[#B24B26] text-white text-xs font-semibold cursor-pointer whitespace-nowrap"
+                className="px-5 py-2.5 rounded-xl sm:rounded-full bg-[#C85A32] hover:bg-[#B24B26] text-white text-xs font-semibold cursor-pointer whitespace-nowrap"
               >
                 {loadingHistory ? 'Searching...' : 'View History'}
               </button>

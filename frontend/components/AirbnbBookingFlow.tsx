@@ -169,7 +169,7 @@ export default function AirbnbBookingFlow({
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+    <div className="max-w-7xl mx-auto px-3 sm:px-6 py-5 sm:py-8 pb-28 lg:pb-8">
       {/* Top Back & Stepper Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-5 border-b border-stone-200">
         <button
@@ -206,7 +206,7 @@ export default function AirbnbBookingFlow({
 
       {/* STEP 1: Guest Details First */}
       {step === 1 && (
-        <div className="max-w-xl mx-auto bg-white border border-stone-200 rounded-3xl p-7 shadow-sm">
+        <div className="max-w-xl mx-auto bg-white border border-stone-200 rounded-2xl sm:rounded-3xl p-5 sm:p-7 shadow-sm">
           <p className="text-xs font-semibold uppercase tracking-widest text-[#C85A32] mb-1">
             Step 1 of 2 • {restaurant.name}
           </p>
@@ -449,7 +449,7 @@ export default function AirbnbBookingFlow({
                 onClick={() => setStep(1)}
                 className="px-4 py-2.5 rounded-full border border-stone-300 text-xs font-semibold text-stone-700 hover:bg-stone-50 cursor-pointer"
               >
-                ← Edit Details
+                ← Edit
               </button>
               <button
                 type="button"
@@ -457,9 +457,37 @@ export default function AirbnbBookingFlow({
                 onClick={handleConfirmBooking}
                 className="flex-1 py-2.5 rounded-full bg-[#C85A32] hover:bg-[#B24B26] disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold transition cursor-pointer"
               >
-                {loading ? 'Confirming...' : 'Confirm & Reserve Table'}
+                {loading ? 'Confirming...' : 'Confirm & Reserve'}
               </button>
             </div>
+          </div>
+
+          {/* Mobile Sticky Bottom Action Bar */}
+          <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-stone-200 px-4 py-3 flex items-center justify-between gap-3 shadow-lg">
+            <div className="min-w-0">
+              {selectedTable ? (
+                <>
+                  <p className="text-xs font-bold text-stone-900 truncate">
+                    Table {selectedTable.tableNumber} • {selectedTable.zone}
+                  </p>
+                  <p className="text-[11px] text-stone-500">
+                    {date} • {timeSlot} • {partySize}p
+                  </p>
+                </>
+              ) : (
+                <p className="text-xs text-stone-500">
+                  Tap a green table above
+                </p>
+              )}
+            </div>
+            <button
+              type="button"
+              disabled={!selectedTable || loading}
+              onClick={handleConfirmBooking}
+              className="px-5 py-2.5 rounded-full bg-[#C85A32] hover:bg-[#B24B26] disabled:opacity-40 text-white text-xs font-bold shrink-0 cursor-pointer"
+            >
+              {loading ? '...' : 'Confirm →'}
+            </button>
           </div>
         </div>
       )}

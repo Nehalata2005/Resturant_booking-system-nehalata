@@ -60,11 +60,11 @@ function TableNode({
 
   const sizeClass = compact
     ? table.shape === 'rectangle'
-      ? 'min-w-[54px] h-10 px-1.5'
-      : 'w-11 h-10'
+      ? 'min-w-[44px] sm:min-w-[56px] h-9 sm:h-10 px-1 sm:px-1.5'
+      : 'w-10 sm:w-12 h-9 sm:h-10'
     : table.shape === 'rectangle'
-    ? 'min-w-[84px] h-14 px-2.5'
-    : 'w-16 h-14';
+    ? 'min-w-[60px] sm:min-w-[84px] h-11 sm:h-14 px-1.5 sm:px-2.5'
+    : 'w-12 sm:w-16 h-11 sm:h-14';
 
   return (
     <button
@@ -86,10 +86,10 @@ function TableNode({
       }`}
       className={`absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center justify-center border-2 transition-all duration-150 ${shapeClass} ${sizeClass} ${colorClass}`}
     >
-      <span className="text-xs font-bold leading-tight">
+      <span className="text-[10px] sm:text-xs font-bold leading-tight">
         {table.tableNumber}
       </span>
-      <span className="text-[10px] opacity-85 leading-tight">
+      <span className="text-[9px] sm:text-[10px] opacity-85 leading-tight">
         {isBooked ? 'Booked' : isMaint ? 'Maint' : `${table.capacity}p`}
       </span>
     </button>
@@ -113,7 +113,7 @@ export default function SeatingMap({
     activeZone === 'All' ? tables : tables.filter((t) => t.zone === activeZone);
 
   return (
-    <div className="bg-white border border-stone-200 rounded-2xl p-6 shadow-sm">
+    <div className="bg-white border border-stone-200 rounded-2xl p-4 sm:p-6 shadow-sm">
       {/* Header & Controls */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
         <div>
@@ -152,19 +152,19 @@ export default function SeatingMap({
       </div>
 
       {/* Zone Tabs */}
-      <div className="flex flex-wrap gap-2 mb-5">
+      <div className="flex flex-nowrap overflow-x-auto sm:flex-wrap gap-2 mb-4 pb-1">
         {(['All', ...zoneNames] as const).map((z) => (
           <button
             key={z}
             type="button"
             onClick={() => onChangeZone(z)}
-            className={`px-4 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer ${
+            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer whitespace-nowrap shrink-0 ${
               activeZone === z
                 ? 'bg-[#C85A32]/10 border-[#C85A32] text-[#C85A32]'
                 : 'bg-white border-stone-200 text-stone-600 hover:text-stone-900 hover:border-stone-300'
             }`}
           >
-            {z === 'All' ? 'All Zones (Full View)' : z}
+            {z === 'All' ? 'All Zones' : z}
           </button>
         ))}
       </div>
@@ -225,7 +225,7 @@ export default function SeatingMap({
                 {/* 2D Architectural Canvas */}
                 <div
                   className={`relative w-full rounded-xl border border-stone-200 bg-white bg-[radial-gradient(#e7e5e4_1px,transparent_1px)] [background-size:18px_18px] overflow-hidden ${
-                    activeZone === 'All' ? 'h-80' : 'h-[460px]'
+                    activeZone === 'All' ? 'h-64 sm:h-80' : 'h-[340px] sm:h-[460px]'
                   }`}
                 >
                   {/* Symmetric Center Walkway */}
