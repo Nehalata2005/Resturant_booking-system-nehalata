@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neha's Restaurant — Admin Panel</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Login Screen -->
+  <div id="login-screen" class="login-wrapper">
+    <div class="login-card">
+      <div class="brand-badge">NR</div>
+      <h1>Neha's Restaurant</h1>
+      <p class="subtitle">Restaurant Seating & Reservation Control</p>
+      <form id="login-form">
+        <div class="form-group">
+          <label for="admin-id">Admin ID</label>
+          <input type="text" id="admin-id" placeholder="admin@nehurest.com" required />
+        </div>
+        <div class="form-group">
+          <label for="admin-pass">Password</label>
+          <input type="password" id="admin-pass" placeholder="••••••••" required />
+        </div>
+        <div id="login-error" class="error-text hidden"></div>
+        <button type="submit" class="btn btn-primary btn-full">Sign In to Admin</button>
+        <button type="button" id="fill-default-btn" class="btn btn-ghost btn-full" style="margin-top: 8px;">
+          Use Default Credentials (admin@nehurest.com / admin123)
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main Admin Dashboard -->
+  <div id="dashboard-screen" class="dashboard hidden">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-badge">NR</div>
+        <div>
+          <h2>Neha's</h2>
+          <span>Admin Console</span>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <button class="nav-btn active" data-tab="bookings">Reservations</button>
+        <button class="nav-btn" data-tab="floor">Live Seating Map</button>
+        <button class="nav-btn" data-tab="tables">Manage Tables</button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="admin-pill" id="admin-user-label">admin@nehurest.com</div>
+        <button id="logout-btn" class="btn btn-outline btn-full">Logout</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title">Reservations</h1>
+          <p class="muted" id="page-subtitle">Manage guest bookings, check-ins, and table assignments</p>
+        </div>
+        <div class="topbar-actions">
+          <button id="refresh-btn" class="btn btn-outline">Refresh Data</button>
+        </div>
+      </header>
+
+      <!-- Stats Row -->
+      <section class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-label">Total Tables</span>
+          <strong class="stat-value" id="stat-tables">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Today's Bookings</span>
+          <strong class="stat-value" id="stat-today">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Confirmed</span>
+          <strong class="stat-value text-amber" id="stat-confirmed">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Currently Seated</span>
+          <strong class="stat-value text-green" id="stat-seated">0</strong>
+        </div>
+      </section>
+
+      <!-- Tab: Bookings -->
+      <section id="tab-bookings" class="tab-panel active">
+        <div class="card">
+          <div class="card-header">
+            <h2>All Reservations</h2>
+            <div class="filters">
+              <input type="date" id="filter-date" class="input-sm" />
+              <select id="filter-status" class="input-sm">
+                <option value="all">All Statuses</option>
+                <option value="confirmed">Confirmed</option>
+                <option value="seated">Seated</option>
+                <option value="completed">Completed</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+              <button id="clear-filters-btn" class="btn btn-ghost btn-sm">Clear</button>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Code</th>
+                  <th>Guest</th>
+                  <th>Table & Zone</th>
+                  <th>Date & Slot</th>
+                  <th>Party</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="bookings-tbody">
+                <tr><td colspan="7" class="empty-cell">Loading bookings...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Live Floor Map -->
+      <section id="tab-floor" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <h2>Live Restaurant Seating Map</h2>
+            <div class="filters">
+              <input type="date" id="floor-date" class="input-sm" />
+              <select id="floor-slot" class="input-sm">
+                <option value="12:00 PM">12:00 PM</option>
+                <option value="01:30 PM">01:30 PM</option>
+                <option value="06:00 PM">06:00 PM</option>
+                <option value="07:30 PM" selected>07:30 PM</option>
+                <option value="09:00 PM">09:00 PM</option>
+              </select>
+            </div>
+          </div>
+          <div class="legend">
+            <span><i class="dot dot-available"></i> Available</span>
+            <span><i class="dot dot-booked"></i> Reserved / Seated</span>
+            <span><i class="dot dot-maint"></i> Maintenance</span>
+          </div>
+          <div id="floor-zones-container" class="zones-grid"></div>
+        </div>
+      </section>
+
+      <!-- Tab: Manage Tables -->
+      <section id="tab-tables" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <h2>Add New Table</h2>
+          </div>
+          <form id="add-table-form" class="inline-form">
+            <input type="text" id="new-t-num" placeholder="Table # (e.g. M7)" required />
+            <input type="text" id="new-t-name" placeholder="Name (e.g. Corner Duo)" required />
+            <select id="new-t-zone" required>
+              <option value="Main Dining">Main Dining</option>
+              <option value="Window & Patio">Window & Patio</option>
+              <option value="Rooftop Lounge">Rooftop Lounge</option>
+              <option value="VIP Cabins">VIP Cabins</option>
+            </select>
+            <input type="number" id="new-t-cap" placeholder="Seats" min="1" max="20" value="4" required />
+            <select id="new-t-shape">
+              <option value="round">Round</option>
+              <option value="square">Square</option>
+              <option value="rectangle">Rectangle</option>
+              <option value="booth">Booth</option>
+            </select>
+            <button type="submit" class="btn btn-primary">Add Table</button>
+          </form>
+        </div>
+
+        <div class="card" style="margin-top: 20px;">
+          <div class="card-header">
+            <h2>Table Inventory</h2>
+          </div>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Table #</th>
+                  <th>Name</th>
+                  <th>Zone</th>
+                  <th>Capacity</th>
+                  <th>Shape</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="tables-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
