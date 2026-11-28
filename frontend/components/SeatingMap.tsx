@@ -60,11 +60,11 @@ function TableNode({
 
   const sizeClass = compact
     ? table.shape === 'rectangle'
-      ? 'min-w-[74px] h-12'
-      : 'w-14 h-12'
+      ? 'min-w-[54px] h-10 px-1.5'
+      : 'w-11 h-10'
     : table.shape === 'rectangle'
-    ? 'min-w-[108px] h-16'
-    : 'w-20 h-16';
+    ? 'min-w-[84px] h-14 px-2.5'
+    : 'w-16 h-14';
 
   return (
     <button
@@ -233,7 +233,7 @@ export default function SeatingMap({
                 {/* 2D Architectural Canvas */}
                 <div
                   className={`relative w-full rounded-xl border border-stone-200 bg-white bg-[radial-gradient(#e7e5e4_1px,transparent_1px)] [background-size:18px_18px] overflow-hidden ${
-                    activeZone === 'All' ? 'h-72' : 'h-[420px]'
+                    activeZone === 'All' ? 'h-80' : 'h-[460px]'
                   }`}
                 >
                   {/* Symmetric Center Walkway */}

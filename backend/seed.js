@@ -27,17 +27,26 @@ const RESTAURANTS = [
   },
 ];
 
-// Helper to build a symmetric 3x2 (6 tables) room layout
-function buildSymmetricZone(restaurantId, restaurantName, zone, prefix, specs) {
-  const coords = [
-    { x: 20, y: 31 },
-    { x: 50, y: 31 },
-    { x: 80, y: 31 },
-    { x: 20, y: 71 },
-    { x: 50, y: 71 },
-    { x: 80, y: 71 },
-  ];
+// Symmetric coordinate grids for 8 (4x2), 10 (5x2), and 12 (4x3) tables per room
+function getSymmetricCoords(count) {
+  if (count === 8) {
+    const xs = [15, 38, 62, 85];
+    const ys = [31, 71];
+    return ys.flatMap((y) => xs.map((x) => ({ x, y })));
+  }
+  if (count === 10) {
+    const xs = [12, 31, 50, 69, 88];
+    const ys = [31, 71];
+    return ys.flatMap((y) => xs.map((x) => ({ x, y })));
+  }
+  // 12 (4x3)
+  const xs = [15, 38, 62, 85];
+  const ys = [25, 52, 79];
+  return ys.flatMap((y) => xs.map((x) => ({ x, y })));
+}
 
+function buildSymmetricZone(restaurantId, restaurantName, zone, prefix, specs) {
+  const coords = getSymmetricCoords(specs.length);
   return specs.map((s, idx) => ({
     restaurantId,
     restaurantName,
@@ -52,82 +61,114 @@ function buildSymmetricZone(restaurantId, restaurantName, zone, prefix, specs) {
 }
 
 const DEFAULT_TABLES = [
-  // 1. Neha's Royal Courtyard (18 tables = 6 per zone)
+  // 1. Neha's Royal Courtyard (30 tables: 10 + 12 + 8)
   ...buildSymmetricZone('royal-courtyard', "Neha's Royal Courtyard", 'Courtyard Fountain', 'RC', [
-    { name: 'Lotus West', capacity: 2, shape: 'round', features: ['Fountain View', 'Candlelit'] },
-    { name: 'Fountain Center', capacity: 4, shape: 'round', features: ['Centerpiece', 'Lanterns'] },
-    { name: 'Lotus East', capacity: 2, shape: 'round', features: ['Fountain View', 'Candlelit'] },
-    { name: 'Jasmine Booth W', capacity: 4, shape: 'booth', features: ['Plush Cushions', 'Quiet'] },
-    { name: 'Marigold Feast', capacity: 6, shape: 'rectangle', features: ['Garden Edge', 'Group'] },
-    { name: 'Jasmine Booth E', capacity: 4, shape: 'booth', features: ['Plush Cushions', 'Quiet'] },
+    { name: 'Lotus West 1', capacity: 2, shape: 'round', features: ['Fountain View'] },
+    { name: 'Jasmine West', capacity: 4, shape: 'square', features: ['Lanterns'] },
+    { name: 'Fountain Center N', capacity: 4, shape: 'round', features: ['Centerpiece'] },
+    { name: 'Jasmine East', capacity: 4, shape: 'square', features: ['Lanterns'] },
+    { name: 'Lotus East 1', capacity: 2, shape: 'round', features: ['Fountain View'] },
+    { name: 'Courtyard Booth W', capacity: 4, shape: 'booth', features: ['Plush Cushions'] },
+    { name: 'Marigold West', capacity: 6, shape: 'rectangle', features: ['Garden Edge'] },
+    { name: 'Fountain Center S', capacity: 4, shape: 'round', features: ['Centerpiece'] },
+    { name: 'Marigold East', capacity: 6, shape: 'rectangle', features: ['Garden Edge'] },
+    { name: 'Courtyard Booth E', capacity: 4, shape: 'booth', features: ['Plush Cushions'] },
   ]),
   ...buildSymmetricZone('royal-courtyard', "Neha's Royal Courtyard", 'Royal Durbar Hall', 'RD', [
-    { name: 'Chandelier West', capacity: 4, shape: 'square', features: ['Chandelier', 'Sitar View'] },
-    { name: 'Durbar Royal', capacity: 6, shape: 'rectangle', features: ['Center Hall', 'Celebration'] },
-    { name: 'Chandelier East', capacity: 4, shape: 'square', features: ['Chandelier', 'Sitar View'] },
-    { name: 'Velvet Arch W', capacity: 4, shape: 'booth', features: ['Carved Arch', 'Intimate'] },
-    { name: 'Maharaja Banquet', capacity: 8, shape: 'rectangle', features: ['Large Party', 'Banquet'] },
-    { name: 'Velvet Arch E', capacity: 4, shape: 'booth', features: ['Carved Arch', 'Intimate'] },
+    { name: 'Chandelier NW', capacity: 4, shape: 'square', features: ['Chandelier'] },
+    { name: 'Durbar North W', capacity: 4, shape: 'round', features: ['Sitar View'] },
+    { name: 'Durbar North E', capacity: 4, shape: 'round', features: ['Sitar View'] },
+    { name: 'Chandelier NE', capacity: 4, shape: 'square', features: ['Chandelier'] },
+    { name: 'Arch Booth W', capacity: 4, shape: 'booth', features: ['Carved Arch'] },
+    { name: 'Maharaja West', capacity: 6, shape: 'rectangle', features: ['Center Hall'] },
+    { name: 'Maharaja East', capacity: 6, shape: 'rectangle', features: ['Center Hall'] },
+    { name: 'Arch Booth E', capacity: 4, shape: 'booth', features: ['Carved Arch'] },
+    { name: 'Velvet SW', capacity: 2, shape: 'round', features: ['Intimate'] },
+    { name: 'Grand Banquet W', capacity: 8, shape: 'rectangle', features: ['Celebration'] },
+    { name: 'Grand Banquet E', capacity: 8, shape: 'rectangle', features: ['Celebration'] },
+    { name: 'Velvet SE', capacity: 2, shape: 'round', features: ['Intimate'] },
   ]),
   ...buildSymmetricZone('royal-courtyard', "Neha's Royal Courtyard", 'Private Cabins', 'PC', [
-    { name: 'Emerald Suite', capacity: 6, shape: 'rectangle', features: ['Private Door', 'Butler'] },
-    { name: 'Saffron Alcove N', capacity: 4, shape: 'booth', features: ['Silk Curtains', 'Quiet'] },
-    { name: 'Ruby Suite', capacity: 6, shape: 'rectangle', features: ['Private Door', 'Butler'] },
-    { name: 'Pearl Alcove W', capacity: 4, shape: 'round', features: ['Intimate', 'Curtained'] },
-    { name: 'Nizam Royal Room', capacity: 10, shape: 'rectangle', features: ['Soundproof', 'VIP Tasting'] },
-    { name: 'Pearl Alcove E', capacity: 4, shape: 'round', features: ['Intimate', 'Curtained'] },
+    { name: 'Emerald Suite W', capacity: 6, shape: 'rectangle', features: ['Private Door'] },
+    { name: 'Saffron Alcove W', capacity: 4, shape: 'booth', features: ['Silk Curtains'] },
+    { name: 'Saffron Alcove E', capacity: 4, shape: 'booth', features: ['Silk Curtains'] },
+    { name: 'Ruby Suite E', capacity: 6, shape: 'rectangle', features: ['Private Door'] },
+    { name: 'Pearl Cabin W', capacity: 4, shape: 'round', features: ['Quiet'] },
+    { name: 'Nizam Royal W', capacity: 8, shape: 'rectangle', features: ['Soundproof'] },
+    { name: 'Nizam Royal E', capacity: 10, shape: 'rectangle', features: ['VIP Tasting'] },
+    { name: 'Pearl Cabin E', capacity: 4, shape: 'round', features: ['Quiet'] },
   ]),
 
-  // 2. Neha's Rooftop Bistro (18 tables = 6 per zone)
+  // 2. Neha's Rooftop Bistro (28 tables: 10 + 10 + 8)
   ...buildSymmetricZone('rooftop-bistro', "Neha's Rooftop Bistro", 'Skyline Terrace', 'ST', [
-    { name: 'Sunset Edge W', capacity: 2, shape: 'round', features: ['City Skyline', 'Sunset'] },
-    { name: 'Horizon Four-Top', capacity: 4, shape: 'square', features: ['Glass Railing', 'Breezy'] },
-    { name: 'Sunset Edge E', capacity: 2, shape: 'round', features: ['City Skyline', 'Sunset'] },
-    { name: 'Terrace Booth W', capacity: 4, shape: 'booth', features: ['Fairy Lights', 'Cozy'] },
-    { name: 'Starlight Long', capacity: 8, shape: 'rectangle', features: ['Group Dining', 'Sky View'] },
-    { name: 'Terrace Booth E', capacity: 4, shape: 'booth', features: ['Fairy Lights', 'Cozy'] },
+    { name: 'Sunset Edge W1', capacity: 2, shape: 'round', features: ['City Skyline'] },
+    { name: 'Horizon W', capacity: 4, shape: 'square', features: ['Glass Railing'] },
+    { name: 'Skyline Center N', capacity: 4, shape: 'round', features: ['Sunset Spot'] },
+    { name: 'Horizon E', capacity: 4, shape: 'square', features: ['Glass Railing'] },
+    { name: 'Sunset Edge E1', capacity: 2, shape: 'round', features: ['City Skyline'] },
+    { name: 'Terrace Booth W', capacity: 4, shape: 'booth', features: ['Fairy Lights'] },
+    { name: 'Starlight W', capacity: 6, shape: 'rectangle', features: ['Group Dining'] },
+    { name: 'Skyline Center S', capacity: 4, shape: 'round', features: ['Breezy'] },
+    { name: 'Starlight E', capacity: 8, shape: 'rectangle', features: ['Group Dining'] },
+    { name: 'Terrace Booth E', capacity: 4, shape: 'booth', features: ['Fairy Lights'] },
   ]),
   ...buildSymmetricZone('rooftop-bistro', "Neha's Rooftop Bistro", 'Glass Conservatory', 'GC', [
-    { name: 'Botanical Pod W', capacity: 4, shape: 'round', features: ['Climate Controlled', 'Planters'] },
-    { name: 'Conservatory Duo', capacity: 2, shape: 'square', features: ['Romantic', 'Quiet'] },
-    { name: 'Botanical Pod E', capacity: 4, shape: 'round', features: ['Climate Controlled', 'Planters'] },
-    { name: 'Olive Booth W', capacity: 6, shape: 'booth', features: ['Plush Sofa', 'Kitchen View'] },
-    { name: 'Atrium Table', capacity: 6, shape: 'rectangle', features: ['Glass Ceiling', 'Group'] },
-    { name: 'Olive Booth E', capacity: 6, shape: 'booth', features: ['Plush Sofa', 'Kitchen View'] },
+    { name: 'Botanical Pod W', capacity: 4, shape: 'round', features: ['Planters'] },
+    { name: 'Conservatory N1', capacity: 2, shape: 'square', features: ['Romantic'] },
+    { name: 'Atrium Center N', capacity: 4, shape: 'round', features: ['Glass Ceiling'] },
+    { name: 'Conservatory N2', capacity: 2, shape: 'square', features: ['Romantic'] },
+    { name: 'Botanical Pod E', capacity: 4, shape: 'round', features: ['Planters'] },
+    { name: 'Olive Booth W', capacity: 6, shape: 'booth', features: ['Plush Sofa'] },
+    { name: 'Glass Feast W', capacity: 6, shape: 'rectangle', features: ['Kitchen View'] },
+    { name: 'Atrium Center S', capacity: 4, shape: 'round', features: ['Glass Ceiling'] },
+    { name: 'Glass Feast E', capacity: 6, shape: 'rectangle', features: ['Kitchen View'] },
+    { name: 'Olive Booth E', capacity: 6, shape: 'booth', features: ['Plush Sofa'] },
   ]),
   ...buildSymmetricZone('rooftop-bistro', "Neha's Rooftop Bistro", 'Bar & Fire Pit', 'BF', [
-    { name: 'Mixology High W', capacity: 2, shape: 'square', features: ['Bar Side', 'Cocktail'] },
-    { name: 'Ember Fire-Pit', capacity: 6, shape: 'round', features: ['Fire Pit', 'Centerpiece'] },
-    { name: 'Mixology High E', capacity: 2, shape: 'square', features: ['Bar Side', 'Cocktail'] },
-    { name: 'Velvet DJ Booth W', capacity: 4, shape: 'booth', features: ['Lounge', 'DJ View'] },
-    { name: 'Skyline Lounge', capacity: 6, shape: 'rectangle', features: ['Nightlife', 'VIP'] },
-    { name: 'Velvet DJ Booth E', capacity: 4, shape: 'booth', features: ['Lounge', 'DJ View'] },
+    { name: 'Mixology High W1', capacity: 2, shape: 'square', features: ['Bar Side'] },
+    { name: 'Ember Fire-Pit W', capacity: 4, shape: 'round', features: ['Fire Pit'] },
+    { name: 'Ember Fire-Pit E', capacity: 4, shape: 'round', features: ['Fire Pit'] },
+    { name: 'Mixology High E1', capacity: 2, shape: 'square', features: ['Bar Side'] },
+    { name: 'Velvet DJ W', capacity: 4, shape: 'booth', features: ['DJ View'] },
+    { name: 'Lounge VIP W', capacity: 6, shape: 'rectangle', features: ['Nightlife'] },
+    { name: 'Lounge VIP E', capacity: 6, shape: 'rectangle', features: ['Nightlife'] },
+    { name: 'Velvet DJ E', capacity: 4, shape: 'booth', features: ['DJ View'] },
   ]),
 
-  // 3. Neha's Coastal Lounge (18 tables = 6 per zone)
+  // 3. Neha's Coastal Lounge (28 tables: 10 + 10 + 8)
   ...buildSymmetricZone('coastal-lounge', "Neha's Coastal Lounge", 'Oceanfront Deck', 'OD', [
-    { name: 'Pier Edge W', capacity: 2, shape: 'round', features: ['Waterfront', 'Sea Breeze'] },
-    { name: 'Driftwood Center', capacity: 4, shape: 'square', features: ['Sunset Wave View'] },
-    { name: 'Pier Edge E', capacity: 2, shape: 'round', features: ['Waterfront', 'Sea Breeze'] },
-    { name: 'Coral Deck W', capacity: 4, shape: 'booth', features: ['Oceanfront', 'Cushioned'] },
-    { name: 'Harbor Feast', capacity: 6, shape: 'rectangle', features: ['Seafood Platter', 'Group'] },
-    { name: 'Coral Deck E', capacity: 4, shape: 'booth', features: ['Oceanfront', 'Cushioned'] },
+    { name: 'Pier Edge W1', capacity: 2, shape: 'round', features: ['Waterfront'] },
+    { name: 'Driftwood W', capacity: 4, shape: 'square', features: ['Sea Breeze'] },
+    { name: 'Ocean Center N', capacity: 4, shape: 'round', features: ['Wave View'] },
+    { name: 'Driftwood E', capacity: 4, shape: 'square', features: ['Sea Breeze'] },
+    { name: 'Pier Edge E1', capacity: 2, shape: 'round', features: ['Waterfront'] },
+    { name: 'Coral Deck W', capacity: 4, shape: 'booth', features: ['Cushioned'] },
+    { name: 'Harbor Feast W', capacity: 6, shape: 'rectangle', features: ['Seafood Table'] },
+    { name: 'Ocean Center S', capacity: 4, shape: 'round', features: ['Wave View'] },
+    { name: 'Harbor Feast E', capacity: 6, shape: 'rectangle', features: ['Seafood Table'] },
+    { name: 'Coral Deck E', capacity: 4, shape: 'booth', features: ['Cushioned'] },
   ]),
   ...buildSymmetricZone('coastal-lounge', "Neha's Coastal Lounge", "Chef's Sushi Bar", 'SB', [
-    { name: 'Omakase Pair W', capacity: 2, shape: 'square', features: ['Live Chef Prep'] },
-    { name: 'Coral Bar Four', capacity: 4, shape: 'round', features: ['Raw Bar View'] },
-    { name: 'Omakase Pair E', capacity: 2, shape: 'square', features: ['Live Chef Prep'] },
-    { name: 'Pearl Booth W', capacity: 4, shape: 'booth', features: ['Curved Banquette'] },
-    { name: 'Sashimi Tasting', capacity: 6, shape: 'rectangle', features: ['Chef Counter', 'Group'] },
-    { name: 'Pearl Booth E', capacity: 4, shape: 'booth', features: ['Curved Banquette'] },
+    { name: 'Omakase Pair W1', capacity: 2, shape: 'square', features: ['Live Chef'] },
+    { name: 'Coral Bar W', capacity: 4, shape: 'round', features: ['Raw Bar'] },
+    { name: 'Sushi Center N', capacity: 2, shape: 'square', features: ['Counter'] },
+    { name: 'Coral Bar E', capacity: 4, shape: 'round', features: ['Raw Bar'] },
+    { name: 'Omakase Pair E1', capacity: 2, shape: 'square', features: ['Live Chef'] },
+    { name: 'Pearl Booth W', capacity: 4, shape: 'booth', features: ['Banquette'] },
+    { name: 'Sashimi Table W', capacity: 6, shape: 'rectangle', features: ['Group'] },
+    { name: 'Sushi Center S', capacity: 4, shape: 'round', features: ['Counter'] },
+    { name: 'Sashimi Table E', capacity: 6, shape: 'rectangle', features: ['Group'] },
+    { name: 'Pearl Booth E', capacity: 4, shape: 'booth', features: ['Banquette'] },
   ]),
   ...buildSymmetricZone('coastal-lounge', "Neha's Coastal Lounge", 'VIP Cabanas', 'VC', [
-    { name: 'Azure Cabana W', capacity: 6, shape: 'booth', features: ['Draped Cabana', 'Server'] },
-    { name: 'Lagoon Suite N', capacity: 4, shape: 'round', features: ['Private Deck', 'Ocean'] },
-    { name: 'Azure Cabana E', capacity: 6, shape: 'booth', features: ['Draped Cabana', 'Server'] },
-    { name: 'Tide Cabana W', capacity: 4, shape: 'square', features: ['Quiet', 'Waterfront'] },
-    { name: 'Sovereign Pavilion', capacity: 10, shape: 'rectangle', features: ['Panoramic Ocean', 'VIP Butler'] },
-    { name: 'Tide Cabana E', capacity: 4, shape: 'square', features: ['Quiet', 'Waterfront'] },
+    { name: 'Azure Cabana W', capacity: 6, shape: 'booth', features: ['Draped Cabana'] },
+    { name: 'Lagoon Suite W', capacity: 4, shape: 'round', features: ['Private Deck'] },
+    { name: 'Lagoon Suite E', capacity: 4, shape: 'round', features: ['Private Deck'] },
+    { name: 'Azure Cabana E', capacity: 6, shape: 'booth', features: ['Draped Cabana'] },
+    { name: 'Tide Cabana W', capacity: 4, shape: 'square', features: ['Waterfront'] },
+    { name: 'Sovereign West', capacity: 8, shape: 'rectangle', features: ['VIP Butler'] },
+    { name: 'Sovereign East', capacity: 10, shape: 'rectangle', features: ['Panoramic Ocean'] },
+    { name: 'Tide Cabana E', capacity: 4, shape: 'square', features: ['Waterfront'] },
   ]),
 ];
 
