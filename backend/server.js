@@ -31,15 +31,55 @@ app.get('/api/restaurants', (req, res) => {
   res.json({ success: true, restaurants: RESTAURANTS });
 });
 
-// Admin auth (default ID & password)
+const ADMIN_ACCOUNTS = [
+  {
+    id: process.env.DEFAULT_ADMIN_ID || 'admin@admin.com',
+    password: process.env.DEFAULT_ADMIN_PASS || 'admin123',
+    name: 'Super Admin (All Restaurants)',
+    restaurantId: 'all',
+    restaurantName: 'All Restaurants',
+  },
+  {
+    id: 'courtyard@admin.com',
+    password: 'courtyard123',
+    name: "Neha's Royal Courtyard Admin",
+    restaurantId: 'royal-courtyard',
+    restaurantName: "Neha's Royal Courtyard",
+  },
+  {
+    id: 'rooftop@admin.com',
+    password: 'rooftop123',
+    name: "Neha's Rooftop Bistro Admin",
+    restaurantId: 'rooftop-bistro',
+    restaurantName: "Neha's Rooftop Bistro",
+  },
+  {
+    id: 'coastal@admin.com',
+    password: 'coastal123',
+    name: "Neha's Coastal Lounge Admin",
+    restaurantId: 'coastal-lounge',
+    restaurantName: "Neha's Coastal Lounge",
+  },
+];
+
+// Admin auth (per-restaurant & super admin)
 app.post('/api/auth/login', (req, res) => {
   const { id, password, role } = req.body || {};
 
   if (role === 'admin') {
-    if (id === process.env.DEFAULT_ADMIN_ID && password === process.env.DEFAULT_ADMIN_PASS) {
+    const match = ADMIN_ACCOUNTS.find(
+      (a) => a.id === String(id || '').trim().toLowerCase() && a.password === password
+    );
+    if (match) {
       return res.json({
         success: true,
-        user: { id, role: 'admin', name: "Neha's Admin" },
+        user: {
+          id: match.id,
+          role: 'admin',
+          name: match.name,
+          restaurantId: match.restaurantId,
+          restaurantName: match.restaurantName,
+        },
       });
     }
     return res.status(401).json({ success: false, message: 'Invalid admin credentials' });
@@ -255,17 +295,21 @@ app.delete('/api/bookings/:id', async (req, res) => {
   }
 });
 
-// Admin stats
+// Admin stats (supports ?restaurantId=...)
 app.get('/api/stats', async (req, res) => {
   try {
+    const { restaurantId } = req.query;
     const today = new Date().toISOString().slice(0, 10);
+    const baseFilter =
+      restaurantId && restaurantId !== 'all' ? { restaurantId } : {};
+
     const [totalTables, totalBookings, todayBookings, confirmedBookings, seatedBookings] =
       await Promise.all([
-        Table.countDocuments(),
-        Booking.countDocuments(),
-        Booking.countDocuments({ date: today, status: { $ne: 'cancelled' } }),
-        Booking.countDocuments({ status: 'confirmed' }),
-        Booking.countDocuments({ status: 'seated' }),
+        Table.countDocuments(baseFilter),
+        Booking.countDocuments(baseFilter),
+        Booking.countDocuments({ ...baseFilter, date: today, status: { $ne: 'cancelled' } }),
+        Booking.countDocuments({ ...baseFilter, status: 'confirmed' }),
+        Booking.countDocuments({ ...baseFilter, status: 'seated' }),
       ]);
 
     res.json({

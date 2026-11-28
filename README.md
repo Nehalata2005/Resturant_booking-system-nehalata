@@ -1,6 +1,6 @@
-# Neha's Restaurant — Table Booking System
+# Restaurant Booking System By Neha
 
-A full-stack restaurant table reservation system with an Airbnb-style booking flow, interactive multi-zone floor plan seating arrangement, MongoDB persistence, and a dedicated Admin Panel.
+A full-stack multi-restaurant table reservation system with an Airbnb-style booking flow, interactive per-restaurant seating arrangements, Gmail-based booking history, MongoDB persistence, and per-restaurant Admin Panels.
 
 ## Project Structure
 
@@ -35,6 +35,21 @@ ResturantBooking/
 - **Reservations Manager:** Filter by date or status (`confirmed`, `seated`, `completed`, `cancelled`), seat guests, complete visits, cancel, or delete bookings.
 - **Live Seating Map:** Real-time view of table availability and assigned guests per date and time slot across all 4 zones.
 - **Manage Tables:** Add new tables, toggle `available` / `maintenance` status, or remove tables.
+
+---
+
+## Tester Admin Credentials (Per Restaurant)
+
+Each restaurant has its own dedicated Admin ID & Password (scoped to that venue's bookings, live floor map, and tables), plus a Super Admin account for all venues:
+
+| Scope / Restaurant | Admin ID | Password |
+| :--- | :--- | :--- |
+| **Super Admin (All Restaurants)** | `admin@admin.com` | `admin123` |
+| **Neha's Royal Courtyard** | `courtyard@admin.com` | `courtyard123` |
+| **Neha's Rooftop Bistro** | `rooftop@admin.com` | `rooftop123` |
+| **Neha's Coastal Lounge** | `coastal@admin.com` | `coastal123` |
+
+*(Customer booking is direct — no user login or email OTP required. Customers enter their Gmail during booking and can view all past & upcoming reservations in **My Bookings** using that Gmail.)*
 
 ---
 

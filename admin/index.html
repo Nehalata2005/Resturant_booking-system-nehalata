@@ -24,9 +24,15 @@
         </div>
         <div id="login-error" class="error-text hidden"></div>
         <button type="submit" class="btn btn-primary btn-full">Sign In to Admin</button>
-        <button type="button" id="fill-default-btn" class="btn btn-ghost btn-full" style="margin-top: 8px;">
-          Use Default Credentials (admin@admin.com / admin123)
-        </button>
+        <div style="margin-top: 14px; text-align: left; font-size: 12px; color: var(--muted); background: var(--bg); padding: 12px; border-radius: 10px; border: 1px solid var(--border);">
+          <strong style="color: var(--text); display:block; margin-bottom:6px;">Quick Fill Tester Accounts:</strong>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button type="button" class="btn btn-outline btn-sm quick-fill" data-id="admin@admin.com" data-pass="admin123">Super Admin</button>
+            <button type="button" class="btn btn-outline btn-sm quick-fill" data-id="courtyard@admin.com" data-pass="courtyard123">Royal Courtyard</button>
+            <button type="button" class="btn btn-outline btn-sm quick-fill" data-id="rooftop@admin.com" data-pass="rooftop123">Rooftop Bistro</button>
+            <button type="button" class="btn btn-outline btn-sm quick-fill" data-id="coastal@admin.com" data-pass="coastal123">Coastal Lounge</button>
+          </div>
+        </div>
       </form>
     </div>
   </div>

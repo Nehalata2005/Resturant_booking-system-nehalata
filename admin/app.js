@@ -5,21 +5,30 @@ const loginScreen = document.getElementById('login-screen');
 const dashboardScreen = document.getElementById('dashboard-screen');
 const loginForm = document.getElementById('login-form');
 const loginError = document.getElementById('login-error');
-const fillDefaultBtn = document.getElementById('fill-default-btn');
 const logoutBtn = document.getElementById('logout-btn');
 const refreshBtn = document.getElementById('refresh-btn');
+
+let currentAdmin = null;
 
 const todayStr = new Date().toISOString().slice(0, 10);
 document.getElementById('floor-date').value = todayStr;
 
 // Check saved session
-if (localStorage.getItem('nehurest_admin')) {
-  showDashboard();
+const savedAdmin = localStorage.getItem('nehurest_admin');
+if (savedAdmin) {
+  try {
+    currentAdmin = JSON.parse(savedAdmin);
+    showDashboard();
+  } catch {
+    localStorage.removeItem('nehurest_admin');
+  }
 }
 
-fillDefaultBtn.addEventListener('click', () => {
-  document.getElementById('admin-id').value = 'admin@admin.com';
-  document.getElementById('admin-pass').value = 'admin123';
+document.querySelectorAll('.quick-fill').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.getElementById('admin-id').value = btn.dataset.id;
+    document.getElementById('admin-pass').value = btn.dataset.pass;
+  });
 });
 
 loginForm.addEventListener('submit', async (e) => {
@@ -40,6 +49,7 @@ loginForm.addEventListener('submit', async (e) => {
       loginError.classList.remove('hidden');
       return;
     }
+    currentAdmin = data.user;
     localStorage.setItem('nehurest_admin', JSON.stringify(data.user));
     showDashboard();
   } catch (err) {
@@ -57,6 +67,29 @@ logoutBtn.addEventListener('click', () => {
 function showDashboard() {
   loginScreen.classList.add('hidden');
   dashboardScreen.classList.remove('hidden');
+
+  const scopedRestId = currentAdmin?.restaurantId || 'all';
+  document.getElementById('admin-user-label').textContent = `${
+    currentAdmin?.id || 'admin'
+  } (${currentAdmin?.restaurantName || 'All Restaurants'})`;
+
+  const filterRest = document.getElementById('filter-restaurant');
+  const floorRest = document.getElementById('floor-restaurant');
+  const newTableRest = document.getElementById('new-t-rest');
+
+  if (scopedRestId !== 'all') {
+    filterRest.value = scopedRestId;
+    filterRest.disabled = true;
+    floorRest.value = scopedRestId;
+    floorRest.disabled = true;
+    newTableRest.value = scopedRestId;
+    newTableRest.disabled = true;
+  } else {
+    filterRest.disabled = false;
+    floorRest.disabled = false;
+    newTableRest.disabled = false;
+  }
+
   loadAllData();
 }
 
@@ -104,7 +137,8 @@ async function loadAllData() {
 
 async function loadStats() {
   try {
-    const res = await fetch(`${API_BASE}/api/stats`);
+    const restId = currentAdmin?.restaurantId || 'all';
+    const res = await fetch(`${API_BASE}/api/stats?restaurantId=${encodeURIComponent(restId)}`);
     const data = await res.json();
     if (data.success) {
       document.getElementById('stat-tables').textContent = data.stats.totalTables;
@@ -236,7 +270,8 @@ async function loadFloorMap() {
 async function loadTables() {
   const tbody = document.getElementById('tables-tbody');
   try {
-    const res = await fetch(`${API_BASE}/api/tables`);
+    const restId = currentAdmin?.restaurantId || 'all';
+    const res = await fetch(`${API_BASE}/api/tables?restaurantId=${encodeURIComponent(restId)}`);
     const data = await res.json();
     const tables = data.tables || [];
     tbody.innerHTML = tables
