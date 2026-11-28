@@ -115,17 +115,14 @@ export default function SeatingMap({
   return (
     <div className="bg-white border border-stone-200 rounded-2xl p-6 shadow-sm">
       {/* Header & Controls */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
         <div>
           <span className="text-[11px] font-semibold uppercase tracking-wider text-[#C85A32]">
             {restaurant.name}
           </span>
           <h2 className="font-serif text-2xl text-stone-900">
-            Select Your Seating Arrangement
+            Select a Table
           </h2>
-          <p className="text-xs text-stone-500 mt-0.5">
-            Click any available green table across {zoneNames.length} unique dining zones
-          </p>
         </div>
 
         <div className="flex items-center gap-1.5 bg-[#FAF7F2] p-1 rounded-full border border-stone-200 self-start">
@@ -138,7 +135,7 @@ export default function SeatingMap({
                 : 'text-stone-600 hover:text-stone-900'
             }`}
           >
-            Floor Plan View
+            Floor Plan
           </button>
           <button
             type="button"
@@ -149,7 +146,7 @@ export default function SeatingMap({
                 : 'text-stone-600 hover:text-stone-900'
             }`}
           >
-            All Tables Grid
+            Grid
           </button>
         </div>
       </div>
@@ -219,12 +216,7 @@ export default function SeatingMap({
                 className="bg-[#FAF7F2] border border-stone-200 rounded-2xl p-4"
               >
                 <div className="flex items-center justify-between mb-2.5">
-                  <div>
-                    <h3 className="text-sm font-bold text-stone-900">{zoneName}</h3>
-                    <p className="text-[11px] text-stone-500">
-                      {zoneMeta?.desc || 'Signature seating zone'}
-                    </p>
-                  </div>
+                  <h3 className="text-sm font-bold text-stone-900">{zoneName}</h3>
                   <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white border border-stone-200 text-emerald-700 whitespace-nowrap">
                     {availableCount} / {zoneTables.length} free
                   </span>

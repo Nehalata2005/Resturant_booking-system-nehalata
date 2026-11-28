@@ -206,17 +206,13 @@ export default function AirbnbBookingFlow({
 
       {/* STEP 1: Guest Details First */}
       {step === 1 && (
-        <div className="max-w-2xl mx-auto bg-white border border-stone-200 rounded-3xl p-8 shadow-sm">
+        <div className="max-w-xl mx-auto bg-white border border-stone-200 rounded-3xl p-7 shadow-sm">
           <p className="text-xs font-semibold uppercase tracking-widest text-[#C85A32] mb-1">
             Step 1 of 2 • {restaurant.name}
           </p>
-          <h1 className="font-serif text-3xl sm:text-4xl text-stone-900 mb-2">
-            Tell us about your visit
+          <h1 className="font-serif text-3xl text-stone-900 mb-5">
+            Guest Details
           </h1>
-          <p className="text-sm text-stone-500 mb-6">
-            Enter your name, phone number, and Gmail, then pick your exact table
-            from {restaurant.name}&apos;s floor plan.
-          </p>
 
           <form onSubmit={handleStep1Continue} className="space-y-5">
             <div>

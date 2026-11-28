@@ -212,18 +212,13 @@ export default function HomePage() {
       ) : (
         <main>
           {/* Hero Section */}
-          <section className="bg-gradient-to-b from-[#FAF7F2] via-[#FAF7F2]/70 to-white pt-14 pb-12 px-4 sm:px-8 border-b border-stone-100">
+          <section className="bg-gradient-to-b from-[#FAF7F2] via-[#FAF7F2]/70 to-white pt-14 pb-10 px-4 sm:px-8 border-b border-stone-100">
             <div className="max-w-4xl mx-auto text-center">
-              <span className="inline-block text-xs font-semibold uppercase tracking-widest text-[#C85A32] mb-3">
-                3 Signature Venues • Custom Seating Arrangements
-              </span>
-              <h1 className="font-serif text-5xl sm:text-7xl leading-[1.04] tracking-tight text-stone-900 mb-5">
-                Discover &amp; reserve your favorite table in seconds.
+              <h1 className="font-serif text-5xl sm:text-7xl leading-[1.04] tracking-tight text-stone-900 mb-3">
+                Reserve your table.
               </h1>
-              <p className="text-sm sm:text-base text-stone-600 max-w-2xl mx-auto mb-8 leading-relaxed">
-                Welcome to <strong>Restaurant Booking System By Neha</strong>.
-                Explore three distinct culinary destinations — each with its own
-                curated menu and interactive floor-plan seating.
+              <p className="text-sm text-stone-500 mb-8">
+                3 dining venues • Instant confirmation
               </p>
 
               {/* Airbnb-Style Floating Reservation Pill Bar */}
@@ -307,15 +302,11 @@ export default function HomePage() {
           </section>
 
           {/* Multiple Restaurants Showcase */}
-          <section id="restaurants" className="max-w-7xl mx-auto px-4 sm:px-8 py-14">
-            <div className="mb-8">
-              <h2 className="font-serif text-3xl sm:text-4xl text-stone-900">
-                Choose a Restaurant
+          <section id="restaurants" className="max-w-7xl mx-auto px-4 sm:px-8 py-12">
+            <div className="mb-6">
+              <h2 className="font-serif text-3xl text-stone-900">
+                Restaurants
               </h2>
-              <p className="text-sm text-stone-500 mt-1">
-                Select any venue below to inspect its photos, seating zones, and
-                menu — or book directly.
-              </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -351,24 +342,13 @@ export default function HomePage() {
                         )}
                       </div>
 
-                      <div className="p-5">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#C85A32]">
-                            {rest.cuisine}
-                          </span>
-                          <span className="text-xs text-stone-500">
-                            {rest.priceRange}
-                          </span>
-                        </div>
-                        <h3 className="font-serif text-2xl text-stone-900 mt-1">
+                      <div className="p-4">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-[#C85A32]">
+                          {rest.cuisine}
+                        </span>
+                        <h3 className="font-serif text-2xl text-stone-900 mt-0.5">
                           {rest.name}
                         </h3>
-                        <p className="text-xs text-stone-500 mt-1">
-                          {rest.location}
-                        </p>
-                        <p className="text-xs text-stone-600 mt-2.5 leading-relaxed">
-                          {rest.tagline}
-                        </p>
                       </div>
                     </div>
 
@@ -399,25 +379,21 @@ export default function HomePage() {
             className="bg-[#FAF7F2] border-y border-stone-200/80 py-14 px-4 sm:px-8"
           >
             <div className="max-w-7xl mx-auto">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
                 <div>
                   <span className="text-xs font-semibold uppercase tracking-widest text-[#C85A32]">
                     {selectedRestaurant.name}
                   </span>
-                  <h2 className="font-serif text-3xl sm:text-4xl text-stone-900 mt-1">
-                    Spaces &amp; Seating Arrangement
+                  <h2 className="font-serif text-3xl text-stone-900 mt-0.5">
+                    Spaces &amp; Seating
                   </h2>
-                  <p className="text-sm text-stone-600 mt-1">
-                    {selectedRestaurant.location} • Pick your exact table on the
-                    interactive floor plan when booking
-                  </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => startBooking(selectedRestaurant)}
-                  className="px-6 py-2.5 rounded-full bg-[#C85A32] hover:bg-[#B24B26] text-white text-xs font-semibold transition cursor-pointer self-start"
+                  className="px-5 py-2 rounded-full bg-[#C85A32] hover:bg-[#B24B26] text-white text-xs font-semibold transition cursor-pointer self-start"
                 >
-                  View Live Floor Plan &amp; Book →
+                  Select Table →
                 </button>
               </div>
 
@@ -445,25 +421,22 @@ export default function HomePage() {
                 {selectedRestaurant.zones.map((z) => (
                   <div
                     key={z.name}
-                    className="bg-white border border-stone-200 rounded-2xl p-6 flex flex-col justify-between"
+                    className="bg-white border border-stone-200 rounded-2xl p-5 flex items-center justify-between gap-3"
                   >
                     <div>
                       <span className="text-[11px] font-semibold text-[#C85A32] uppercase tracking-wider">
                         {z.tables}
                       </span>
-                      <h3 className="font-serif text-2xl text-stone-900 mt-1 mb-2">
+                      <h3 className="font-serif text-xl text-stone-900 mt-0.5">
                         {z.name}
                       </h3>
-                      <p className="text-xs text-stone-600 leading-relaxed">
-                        {z.desc}
-                      </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => startBooking(selectedRestaurant)}
-                      className="mt-4 text-left text-xs font-semibold text-stone-900 hover:text-[#C85A32] cursor-pointer"
+                      className="text-xs font-semibold text-stone-900 hover:text-[#C85A32] cursor-pointer shrink-0"
                     >
-                      Book in {z.name} →
+                      Book →
                     </button>
                   </div>
                 ))}
@@ -509,7 +482,7 @@ export default function HomePage() {
                 >
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="font-semibold text-stone-900 text-base">
+                      <h3 className="font-semibold text-stone-900 text-sm">
                         {item.name}
                       </h3>
                       {item.tag && (
@@ -518,9 +491,6 @@ export default function HomePage() {
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-stone-500 mt-1.5 leading-relaxed">
-                      {item.description}
-                    </p>
                   </div>
                   <span className="font-serif text-xl text-stone-900 whitespace-nowrap">
                     {item.price}
@@ -557,19 +527,19 @@ export default function HomePage() {
                 ))}
               </div>
 
-              <div className="bg-white border border-stone-200 rounded-3xl p-8 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6">
+              <div className="bg-white border border-stone-200 rounded-3xl p-7 flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div>
-                  <h2 className="font-serif text-3xl sm:text-4xl text-stone-900">
-                    Ready for an unforgettable evening?
+                  <h2 className="font-serif text-3xl text-stone-900">
+                    Ready to dine?
                   </h2>
-                  <p className="text-sm text-stone-500 mt-1">
-                    Open Daily: 12:00 PM – 11:30 PM • Instant Table Confirmation
+                  <p className="text-xs text-stone-500 mt-1">
+                    Open 12:00 PM – 11:30 PM
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => startBooking()}
-                  className="px-8 py-3.5 rounded-full bg-[#C85A32] hover:bg-[#B24B26] text-white text-sm font-semibold transition cursor-pointer whitespace-nowrap"
+                  className="px-7 py-3 rounded-full bg-[#C85A32] hover:bg-[#B24B26] text-white text-sm font-semibold transition cursor-pointer whitespace-nowrap"
                 >
                   Book Now →
                 </button>
