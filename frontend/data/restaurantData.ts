@@ -38,17 +38,17 @@ export const RESTAURANTS: RestaurantInfo[] = [
     zones: [
       {
         name: 'Courtyard Fountain',
-        tables: '4 Tables • 2–6 Guests',
+        tables: '6 Tables • 2–6 Guests',
         desc: 'Open-air marble courtyard with lotus fountain and hanging brass lanterns.',
       },
       {
         name: 'Royal Durbar Hall',
-        tables: '3 Tables • 4–8 Guests',
+        tables: '6 Tables • 4–8 Guests',
         desc: 'Grand chandelier dining hall with plush velvet arches and live sitar view.',
       },
       {
         name: 'Private Cabins',
-        tables: '3 Suites • 4–10 Guests',
+        tables: '6 Suites • 4–10 Guests',
         desc: 'Soundproof silk-draped suites with dedicated butler service.',
       },
     ],
@@ -80,17 +80,17 @@ export const RESTAURANTS: RestaurantInfo[] = [
     zones: [
       {
         name: 'Skyline Terrace',
-        tables: '3 Tables • 2–8 Guests',
+        tables: '6 Tables • 2–8 Guests',
         desc: 'Breezy glass-railing deck overlooking the city sunset and fairy lights.',
       },
       {
         name: 'Glass Conservatory',
-        tables: '3 Tables • 2–6 Guests',
+        tables: '6 Tables • 2–6 Guests',
         desc: 'Climate-controlled botanical glasshouse with olive grove booths.',
       },
       {
         name: 'Bar & Fire Pit',
-        tables: '3 Tables • 4–6 Guests',
+        tables: '6 Tables • 2–6 Guests',
         desc: 'Vibrant mixology counter, sunken ember fire pit, and DJ lounge.',
       },
     ],
@@ -122,17 +122,17 @@ export const RESTAURANTS: RestaurantInfo[] = [
     zones: [
       {
         name: 'Oceanfront Deck',
-        tables: '3 Tables • 2–6 Guests',
+        tables: '6 Tables • 2–6 Guests',
         desc: 'Open-air wooden pier with sea breeze and uninterrupted wave views.',
       },
       {
         name: "Chef's Sushi Bar",
-        tables: '3 Tables • 2–4 Guests',
+        tables: '6 Tables • 2–6 Guests',
         desc: 'Front-row counter seats watching master chefs craft fresh sashimi.',
       },
       {
         name: 'VIP Cabanas',
-        tables: '3 Suites • 6–10 Guests',
+        tables: '6 Suites • 4–10 Guests',
         desc: 'Linen-draped private cabanas with dedicated server and sound.',
       },
     ],

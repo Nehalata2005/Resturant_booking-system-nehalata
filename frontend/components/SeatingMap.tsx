@@ -232,14 +232,16 @@ export default function SeatingMap({
 
                 {/* 2D Architectural Canvas */}
                 <div
-                  className={`relative w-full rounded-xl border border-dashed border-stone-300 bg-white bg-[radial-gradient(#e7e5e4_1px,transparent_1px)] [background-size:16px_16px] overflow-hidden ${
-                    activeZone === 'All' ? 'h-64' : 'h-96'
+                  className={`relative w-full rounded-xl border border-stone-200 bg-white bg-[radial-gradient(#e7e5e4_1px,transparent_1px)] [background-size:18px_18px] overflow-hidden ${
+                    activeZone === 'All' ? 'h-72' : 'h-[420px]'
                   }`}
                 >
+                  {/* Symmetric Center Walkway */}
+                  <div className="absolute inset-x-6 top-1/2 -translate-y-1/2 border-t border-dashed border-stone-200 pointer-events-none" />
                   <span className="absolute top-2.5 left-1/2 -translate-x-1/2 text-[9px] tracking-widest font-bold text-stone-500 bg-[#FAF7F2] px-2.5 py-0.5 rounded-full border border-stone-200 pointer-events-none uppercase">
                     {zoneName}
                   </span>
-                  <span className="absolute bottom-2.5 right-3 text-[9px] tracking-widest font-bold text-stone-400 bg-[#FAF7F2] px-2 py-0.5 rounded-full border border-stone-200 pointer-events-none">
+                  <span className="absolute bottom-2 left-1/2 -translate-x-1/2 text-[9px] tracking-widest font-bold text-stone-400 bg-[#FAF7F2] px-2.5 py-0.5 rounded-full border border-stone-200 pointer-events-none">
                     ENTRANCE
                   </span>
 
