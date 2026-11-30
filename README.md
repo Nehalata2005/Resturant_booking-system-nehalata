@@ -53,25 +53,19 @@ Each restaurant has its own dedicated Admin ID & Password (scoped to that venue'
 
 ---
 
-## Environment Setup (Dummy / Example Values)
+## Environment Setup
 
-Copy `backend/.env.example` to `backend/.env` and replace the placeholders with your own credentials:
+Create a local `backend/.env` file (ignored by Git) with your own database connection string and admin credentials:
 
-### Backend `.env` (`backend/.env`)
-```env
-PORT=5001
-MONGO_URI=mongodb+srv://<db_user>:<db_password>@<cluster>.mongodb.net/
-DB_NAME=<your_db_name>
-DEFAULT_USER_ID=guest@example.com
-DEFAULT_USER_PASS=<your_user_password>
-DEFAULT_ADMIN_ID=admin@example.com
-DEFAULT_ADMIN_PASS=<your_admin_password>
-```
+- `PORT=5001`
+- `MONGO_URI=<your_mongodb_connection_string>`
+- `DB_NAME=<your_database_name>`
+- `DEFAULT_ADMIN_ID=admin@admin.com`
+- `DEFAULT_ADMIN_PASS=<your_admin_password>`
 
-### Frontend `.env.local` (`frontend/.env.local`)
-```env
-NEXT_PUBLIC_API_URL=http://localhost:5001
-```
+Create a local `frontend/.env.local` file (ignored by Git):
+
+- `NEXT_PUBLIC_API_URL=http://localhost:5001`
 
 ---
 
@@ -80,13 +74,12 @@ NEXT_PUBLIC_API_URL=http://localhost:5001
 ### 1. Start the Backend API (and Admin Panel)
 ```bash
 cd backend
-cp .env.example .env   # then fill in your MongoDB URI & admin credentials
 npm install
 npm start
 ```
 - Backend API runs at: `http://localhost:5001`
 - Admin Panel is served at: `http://localhost:5001/admin/`
-- On first startup, **17 default tables** are automatically seeded into MongoDB.
+- On first startup, **86 symmetric tables** across 3 restaurants are automatically seeded into your database.
 
 ### 2. Start the Customer Frontend
 ```bash

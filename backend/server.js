@@ -330,9 +330,9 @@ app.get('/api/stats', async (req, res) => {
 async function start() {
   try {
     await mongoose.connect(process.env.MONGO_URI, {
-      dbName: process.env.DB_NAME || 'nehurest',
+      dbName: process.env.DB_NAME || 'restaurant_booking',
     });
-    console.log(`Connected to MongoDB (db: ${process.env.DB_NAME || 'nehurest'})`);
+    console.log(`Connected to MongoDB (db: ${process.env.DB_NAME || 'restaurant_booking'})`);
     await seedTables();
     app.listen(PORT, () => {
       console.log(`Backend running on http://localhost:${PORT}`);
